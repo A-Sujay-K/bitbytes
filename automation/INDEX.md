@@ -130,3 +130,4 @@
 | 2026-11-27 11:37 | **Friday** | System Design 101 | [Caching Strategies: Cache-Aside vs Write-Through](archive/2026-10-20_1035_day_02.md) | Content Bank |
 | 2026-11-27 23:05 | **Friday** | Core CS: Operating Systems | [Process vs Thread Explained Visually](archive/2026-10-24_0742_day_03.md) | Content Bank |
 | 2026-11-28 11:10 | **Saturday** | Developer Tools & Git | [When & How to use Git Cherry-Pick](archive/2026-10-13_1217_day_04.md) | Content Bank |
+| 2026-11-28 21:57 | **Saturday** | Computer Networks | [TCP vs UDP: 3-Way Handshake vs Blazing Speed](archive/2026-10-23_1215_day_05.md) | Content Bank |

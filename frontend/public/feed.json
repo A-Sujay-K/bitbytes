@@ -1,7 +1,41 @@
 {
-  "total": 128,
-  "generated_at": "2026-11-28T11:10:24.792915+00:00",
+  "total": 129,
+  "generated_at": "2026-11-28T21:57:26.463291+00:00",
   "posts": [
+    {
+      "id": "day_05_202611282157",
+      "date": "2026-11-28T21:57:17.222262+00:00",
+      "track": "Computer Networks",
+      "title": "TCP vs UDP: 3-Way Handshake vs Blazing Speed",
+      "subtitle": "Understanding the transport layer powering the internet",
+      "summary": "TCP guarantees reliable, ordered packet delivery with flow and congestion control. UDP prioritizes minimum latency with zero handshake overhead.",
+      "key_points": [
+        "TCP (Reliable): 3-Way Handshake (SYN -> SYN-ACK -> ACK). Resends lost packets. Best for HTTP/HTTPS, WebSockets, File Downloads.",
+        "UDP (Speed): Connectionless, fire-and-forget. Packet loss is tolerated for low-latency streaming. Best for Video Calls (WebRTC), Gaming, DNS, VoIP.",
+        "QUIC & HTTP/3: Modern breakthrough! Runs on top of UDP to eliminate Head-of-Line blocking while maintaining TCP-level encryption and reliability."
+      ],
+      "code_snippet": "# Python UDP Socket Client (Zero Handshake)\nimport socket\n\nclient = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)\nclient.sendto(b\"Telemetry Ping\", (\"127.0.0.1\", 9999))\n# No connection established; sent directly over the wire!",
+      "complexity": {
+        "header_size": "TCP (20-60 bytes) vs UDP (8 bytes fixed)",
+        "overhead": "TCP has connection teardown (FIN/ACK); UDP has zero teardown"
+      },
+      "interview_tip": "When asked why YouTube or Netflix uses TCP instead of UDP: video streaming buffers chunks ahead of time via HTTP/TCP; live real-time video calls (Zoom/Meet) use UDP via WebRTC!",
+      "source": null,
+      "references": [
+        {
+          "title": "RFC 9293: Transmission Control Protocol (TCP)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        },
+        {
+          "title": "RFC 768: User Datagram Protocol",
+          "url": "https://www.rfc-editor.org/rfc/rfc768.html"
+        }
+      ],
+      "source_count": 1,
+      "telegram_url": "https://t.me/csbites/170",
+      "archive_url": "https://github.com/akshithaaballal/bitbytes/blob/main/automation/archive/2026-10-12_day_05.md",
+      "read_minutes": 1
+    },
     {
       "id": "day_04_202611281110",
       "date": "2026-11-28T11:10:18.177253+00:00",
@@ -2992,37 +3026,6 @@
       "source_count": null,
       "telegram_url": "",
       "archive_url": "https://github.com/akshithaaballal/bitbytes/blob/main/automation/archive/2026-10-16_2013_day_07.md",
-      "read_minutes": 1
-    },
-    {
-      "id": "day_06_202610161703",
-      "date": "2026-10-16T17:03:12.949641",
-      "track": "Database Engineering",
-      "title": "How B-Tree Indexes Speed Up SQL Queries 1000x",
-      "subtitle": "Stop table scans: how databases locate rows in milliseconds",
-      "summary": "Without an index, the database executes a Full Table Scan O(N), checking millions of rows. A B-Tree index acts like a book index, finding targets in logarithmic O(log N) disk reads.",
-      "key_points": [
-        "Structure: Self-balancing multi-way search tree where leaf nodes form a doubly linked list.",
-        "Clustered vs Non-Clustered: Clustered determines physical row storage order (Primary Key). Non-clustered stores indexed columns with pointers to the data rows.",
-        "Composite Index: An index on (user_id, created_at) must follow the Leftmost Prefix Rule to be utilized.",
-        "Trade-off: Speeds up SELECT queries, but adds write overhead on INSERT, UPDATE, and DELETE because the index tree must rebalance."
-      ],
-      "code_snippet": "-- 1. Slow without index (Full Table Scan)\nEXPLAIN SELECT * FROM orders WHERE customer_id = 4591;\n\n-- 2. Create B-Tree index\nCREATE INDEX idx_orders_customer ON orders(customer_id);\n\n-- 3. Now executes Index Seek in O(log N)\nEXPLAIN SELECT * FROM orders WHERE customer_id = 4591;",
-      "complexity": {
-        "lookup_time": "O(log N) - typically 3 to 4 disk I/O operations",
-        "storage": "Consumes 10% - 30% additional disk space per table"
-      },
-      "interview_tip": "Be prepared to explain when NOT to use an index: small tables (<1000 rows), frequently written/updated columns with rare reads, or columns with low cardinality (like boolean flags).",
-      "source": null,
-      "references": [
-        {
-          "title": "PostgreSQL Documentation: B-Tree Indexes",
-          "url": "https://www.postgresql.org/docs/current/btree-intro.html"
-        }
-      ],
-      "source_count": null,
-      "telegram_url": "",
-      "archive_url": "https://github.com/akshithaaballal/bitbytes/blob/main/automation/archive/2026-10-16_1703_day_06.md",
       "read_minutes": 1
     }
   ]
