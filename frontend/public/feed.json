@@ -1,7 +1,38 @@
 {
-  "total": 129,
-  "generated_at": "2026-11-28T21:57:26.463291+00:00",
+  "total": 130,
+  "generated_at": "2026-11-29T11:15:46.780714+00:00",
   "posts": [
+    {
+      "id": "day_06_202611291115",
+      "date": "2026-11-29T11:15:40.822159+00:00",
+      "track": "Database Engineering",
+      "title": "How B-Tree Indexes Speed Up SQL Queries 1000x",
+      "subtitle": "Stop table scans: how databases locate rows in milliseconds",
+      "summary": "Without an index, the database executes a Full Table Scan O(N), checking millions of rows. A B-Tree index acts like a book index, finding targets in logarithmic O(log N) disk reads.",
+      "key_points": [
+        "Structure: Self-balancing multi-way search tree where leaf nodes form a doubly linked list.",
+        "Clustered vs Non-Clustered: Clustered determines physical row storage order (Primary Key). Non-clustered stores indexed columns with pointers to the data rows.",
+        "Composite Index: An index on (user_id, created_at) must follow the Leftmost Prefix Rule to be utilized.",
+        "Trade-off: Speeds up SELECT queries, but adds write overhead on INSERT, UPDATE, and DELETE because the index tree must rebalance."
+      ],
+      "code_snippet": "-- 1. Slow without index (Full Table Scan)\nEXPLAIN SELECT * FROM orders WHERE customer_id = 4591;\n\n-- 2. Create B-Tree index\nCREATE INDEX idx_orders_customer ON orders(customer_id);\n\n-- 3. Now executes Index Seek in O(log N)\nEXPLAIN SELECT * FROM orders WHERE customer_id = 4591;",
+      "complexity": {
+        "lookup_time": "O(log N) - typically 3 to 4 disk I/O operations",
+        "storage": "Consumes 10% - 30% additional disk space per table"
+      },
+      "interview_tip": "Be prepared to explain when NOT to use an index: small tables (<1000 rows), frequently written/updated columns with rare reads, or columns with low cardinality (like boolean flags).",
+      "source": null,
+      "references": [
+        {
+          "title": "PostgreSQL Documentation: B-Tree Indexes",
+          "url": "https://www.postgresql.org/docs/current/btree-intro.html"
+        }
+      ],
+      "source_count": 1,
+      "telegram_url": "https://t.me/csbites/174",
+      "archive_url": "https://github.com/akshithaaballal/bitbytes/blob/main/automation/archive/2026-10-13_2329_day_06.md",
+      "read_minutes": 1
+    },
     {
       "id": "day_05_202611282157",
       "date": "2026-11-28T21:57:17.222262+00:00",
@@ -3000,32 +3031,6 @@
       "source_count": null,
       "telegram_url": "",
       "archive_url": "https://github.com/akshithaaballal/bitbytes/blob/main/automation/archive/2026-10-16_2306_day_01.md",
-      "read_minutes": 1
-    },
-    {
-      "id": "day_07_202610162013",
-      "date": "2026-10-16T20:13:01.713767",
-      "track": "Weekly Recap & Puzzle",
-      "title": "Weekly Challenge: The 25 Horses Puzzle",
-      "subtitle": "Classic Google & FAANG interview thinking puzzle",
-      "summary": "You have 25 horses and a race track with 5 lanes. What is the minimum number of races needed to find the top 3 fastest horses without a stopwatch?",
-      "key_points": [
-        "Round 1 (5 races): Divide 25 horses into 5 groups of 5. Race each group. Order horses within each group: A1 > A2 > A3 > A4 > A5, B1 > B2 ..., etc.",
-        "Round 2 (1 race): Race the 5 winners from Round 1 (A1, B1, C1, D1, E1). Assume order: A1 > B1 > C1 > D1 > E1. A1 is officially the fastest horse overall!",
-        "Round 3 (Final race): Horses eligible for 2nd and 3rd place are only: A2, A3, B1, B2, C1 (5 horses total). Race them once!",
-        "Total Races: 5 + 1 + 1 = 7 races."
-      ],
-      "code_snippet": "# Simulation of Elimination Logic\ncandidates = {\n    'Race 1 Winner group': ['A2', 'A3'],\n    'Race 2 Winner group': ['B1', 'B2'],\n    'Race 3 Winner group': ['C1']\n}\n# Total candidates left for 2nd and 3rd place: exactly 5 horses!",
-      "complexity": {
-        "total_races": "7 races minimum",
-        "core_skill": "Logical deduction & pruning impossible candidates"
-      },
-      "interview_tip": "In puzzle rounds, never jump to guessing. State your assumptions aloud, divide into batches, and clearly justify why certain candidates can be eliminated.",
-      "source": null,
-      "references": [],
-      "source_count": null,
-      "telegram_url": "",
-      "archive_url": "https://github.com/akshithaaballal/bitbytes/blob/main/automation/archive/2026-10-16_2013_day_07.md",
       "read_minutes": 1
     }
   ]

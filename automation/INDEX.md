@@ -131,3 +131,4 @@
 | 2026-11-27 23:05 | **Friday** | Core CS: Operating Systems | [Process vs Thread Explained Visually](archive/2026-10-24_0742_day_03.md) | Content Bank |
 | 2026-11-28 11:10 | **Saturday** | Developer Tools & Git | [When & How to use Git Cherry-Pick](archive/2026-10-13_1217_day_04.md) | Content Bank |
 | 2026-11-28 21:57 | **Saturday** | Computer Networks | [TCP vs UDP: 3-Way Handshake vs Blazing Speed](archive/2026-10-23_1215_day_05.md) | Content Bank |
+| 2026-11-29 11:15 | **Sunday** | Database Engineering | [How B-Tree Indexes Speed Up SQL Queries 1000x](archive/2026-10-24_1908_day_06.md) | Content Bank |
