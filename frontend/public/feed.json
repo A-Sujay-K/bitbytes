@@ -1,7 +1,33 @@
 {
-  "total": 130,
-  "generated_at": "2026-11-29T11:15:46.780714+00:00",
+  "total": 131,
+  "generated_at": "2026-11-29T21:58:55.254988+00:00",
   "posts": [
+    {
+      "id": "day_07_202611292158",
+      "date": "2026-11-29T21:58:47.992596+00:00",
+      "track": "Weekly Recap & Puzzle",
+      "title": "Weekly Challenge: The 25 Horses Puzzle",
+      "subtitle": "Classic Google & FAANG interview thinking puzzle",
+      "summary": "You have 25 horses and a race track with 5 lanes. What is the minimum number of races needed to find the top 3 fastest horses without a stopwatch?",
+      "key_points": [
+        "Round 1 (5 races): Divide 25 horses into 5 groups of 5. Race each group. Order horses within each group: A1 > A2 > A3 > A4 > A5, B1 > B2 ..., etc.",
+        "Round 2 (1 race): Race the 5 winners from Round 1 (A1, B1, C1, D1, E1). Assume order: A1 > B1 > C1 > D1 > E1. A1 is officially the fastest horse overall!",
+        "Round 3 (Final race): Horses eligible for 2nd and 3rd place are only: A2, A3, B1, B2, C1 (5 horses total). Race them once!",
+        "Total Races: 5 + 1 + 1 = 7 races."
+      ],
+      "code_snippet": "# Simulation of Elimination Logic\ncandidates = {\n    'Race 1 Winner group': ['A2', 'A3'],\n    'Race 2 Winner group': ['B1', 'B2'],\n    'Race 3 Winner group': ['C1']\n}\n# Total candidates left for 2nd and 3rd place: exactly 5 horses!",
+      "complexity": {
+        "total_races": "7 races minimum",
+        "core_skill": "Logical deduction & pruning impossible candidates"
+      },
+      "interview_tip": "In puzzle rounds, never jump to guessing. State your assumptions aloud, divide into batches, and clearly justify why certain candidates can be eliminated.",
+      "source": null,
+      "references": [],
+      "source_count": 1,
+      "telegram_url": "https://t.me/csbites/176",
+      "archive_url": "https://github.com/akshithaaballal/bitbytes/blob/main/automation/archive/2026-10-16_2013_day_07.md",
+      "read_minutes": 1
+    },
     {
       "id": "day_06_202611291115",
       "date": "2026-11-29T11:15:40.822159+00:00",
@@ -3001,36 +3027,6 @@
       "source_count": null,
       "telegram_url": "",
       "archive_url": "https://github.com/akshithaaballal/bitbytes/blob/main/automation/archive/2026-10-17_0159_day_02.md",
-      "read_minutes": 1
-    },
-    {
-      "id": "day_01_202610162306",
-      "date": "2026-10-16T23:06:22.141877",
-      "track": "DSA Bite",
-      "title": "Mastering the Two-Pointer Technique",
-      "subtitle": "Solve sorted array problems in O(N) time with O(1) space",
-      "summary": "The Two-Pointer approach reduces brute-force O(N^2) pair searches to linear O(N) time by moving pointers inward or outward based on condition checks.",
-      "key_points": [
-        "Opposite Direction: One pointer at start (left = 0), another at end (right = n - 1).",
-        "Condition: If sum < target -> left++; If sum > target -> right--; If sum == target -> match found!",
-        "Classic Applications: Pair Sum, Container With Most Water, 3Sum, Valid Palindrome."
-      ],
-      "code_snippet": "def two_sum_sorted(arr, target):\n    left, right = 0, len(arr) - 1\n    while left < right:\n        curr_sum = arr[left] + arr[right]\n        if curr_sum == target:\n            return (left, right)\n        elif curr_sum < target:\n            left += 1\n        else:\n            right -= 1\n    return None",
-      "complexity": {
-        "time": "O(N) - single pass through array",
-        "space": "O(1) - only two integer pointers"
-      },
-      "interview_tip": "Always check if the array is already sorted. If not, sorting takes O(N log N) - check if hashing (O(N) space) is better!",
-      "source": null,
-      "references": [
-        {
-          "title": "Two Pointers Technique",
-          "url": "https://www.geeksforgeeks.org/two-pointers-technique/"
-        }
-      ],
-      "source_count": null,
-      "telegram_url": "",
-      "archive_url": "https://github.com/akshithaaballal/bitbytes/blob/main/automation/archive/2026-10-16_2306_day_01.md",
       "read_minutes": 1
     }
   ]
