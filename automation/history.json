@@ -2537,5 +2537,106 @@
       "path": "archive/2026-10-17_1948_day_07.md"
     },
     "skipped_reason": null
+  },
+  {
+    "id": "day_01",
+    "timestamp": "2026-11-30T12:41:32.698578+00:00",
+    "track": "DSA Bite",
+    "title": "Mastering the Two-Pointer Technique",
+    "subtitle": "Solve sorted array problems in O(N) time with O(1) space",
+    "summary": "The Two-Pointer approach reduces brute-force O(N^2) pair searches to linear O(N) time by moving pointers inward or outward based on condition checks.",
+    "source": null,
+    "references": [
+      {
+        "title": "Two Pointers Technique",
+        "url": "https://www.geeksforgeeks.org/two-pointers-technique/"
+      }
+    ],
+    "source_count": 1,
+    "engine": "content_bank_fallback",
+    "fallback_used": true,
+    "fallback_reason": "All tiers exhausted: T1 filtered_out (29 raw leads); T2 attempts exhausted (5 tried); T3 attempts exhausted (5 tried)",
+    "attempts": [
+      {
+        "url": "https://blog.cloudflare.com/open-clairic/",
+        "domain": "cloudflare.com",
+        "engine": "direct_http",
+        "chars": 12000,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "https://blog.cloudflare.com/adapting-to-ai-penetration-testing-orchestrators/",
+        "domain": "cloudflare.com",
+        "engine": "direct_http",
+        "chars": 12000,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "https://blog.cloudflare.com/dns-targeted-zone-builds/",
+        "domain": "cloudflare.com",
+        "engine": "direct_http",
+        "chars": 12000,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+        "domain": "simonwillison.net",
+        "engine": "direct_http",
+        "chars": 6325,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "https://simonwillison.net/2026/Nov/26/sqlite3-rsync/",
+        "domain": "simonwillison.net",
+        "engine": "direct_http",
+        "chars": 2564,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "http://arxiv.org/abs/2611.37938v1",
+        "domain": "arxiv.org",
+        "engine": "direct_http",
+        "chars": 1100,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "http://arxiv.org/abs/2611.37936v1",
+        "domain": "arxiv.org",
+        "engine": "direct_http",
+        "chars": 1059,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "http://arxiv.org/abs/2611.37869v1",
+        "domain": "arxiv.org",
+        "engine": "direct_http",
+        "chars": 1125,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "http://arxiv.org/abs/2611.37867v1",
+        "domain": "arxiv.org",
+        "engine": "direct_http",
+        "chars": 1046,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "http://arxiv.org/abs/2611.37761v1",
+        "domain": "arxiv.org",
+        "engine": "direct_http",
+        "chars": 1117,
+        "reject_reason": "llm_error: rejected or empty output"
+      }
+    ],
+    "telegram": {
+      "ok": true,
+      "message_id": 178,
+      "url": "https://t.me/csbites/178"
+    },
+    "git": {
+      "ok": true,
+      "path": "archive/2026-10-17_2150_day_01.md"
+    },
+    "skipped_reason": null
   }
 ]
