@@ -9,44 +9,23 @@ export default function BottomTabBar({
     {
       id: 'feed',
       label: 'Home',
-      icon: (
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.3">
-          <path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10z" />
-          <path d="M9 21V12h6v9" />
-        </svg>
-      ),
+      icon: <i className="fa-regular fa-house" aria-hidden="true"></i>,
     },
     {
       id: 'explore',
       label: 'Explore',
-      icon: (
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.3">
-          <rect x="3" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="14" width="7" height="7" rx="1.5" />
-          <rect x="3" y="14" width="7" height="7" rx="1.5" />
-        </svg>
-      ),
+      icon: <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>,
     },
     {
       id: 'saved',
       label: 'Saved',
       badge: savedCount > 0 ? savedCount : null,
-      icon: (
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.3">
-          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-        </svg>
-      ),
+      icon: <i className="fa-regular fa-bookmark" aria-hidden="true"></i>,
     },
     {
       id: 'profile',
       label: 'Profile',
-      icon: (
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.3">
-          <circle cx="12" cy="7" r="4" />
-          <path d="M5.5 21a6.5 6.5 0 0 1 13 0" />
-        </svg>
-      ),
+      icon: <i className="fa-solid fa-chart-column" aria-hidden="true"></i>,
     },
   ];
 

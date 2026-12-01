@@ -78,7 +78,11 @@ export default function ProfileHero({
         {/* Profile Avatar with signature neo-brutalist ink ring */}
         <div className="profile-avatar-outer">
           <div className="profile-avatar-inner">
-            <span className="profile-avatar-glyph">⚡</span>
+            <img
+              src={`${import.meta.env.BASE_URL}bitbytes-logo.jpg`}
+              alt="csbites"
+              className="profile-avatar-glyph brand-logo-img"
+            />
           </div>
         </div>
 
@@ -118,7 +122,7 @@ export default function ProfileHero({
           rel="noopener noreferrer"
           className="btn-primary-follow"
         >
-          Follow on Telegram ✈
+          Follow on Telegram <i className="fa-brands fa-telegram" aria-hidden="true"></i>
         </a>
 
         <button
@@ -186,7 +190,9 @@ export default function ProfileHero({
               className="highlight-ring"
               style={{ borderColor: h.color }}
             >
-              <span className="highlight-icon">{h.icon}</span>
+              <span className="highlight-icon">
+                <i className={h.icon} aria-hidden="true"></i>
+              </span>
             </div>
             <span className="highlight-title">{h.title}</span>
           </button>

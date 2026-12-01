@@ -81,7 +81,9 @@ export default function ProfileView({
           </div>
 
           <div className="metric-box">
-            <span className="metric-icon">🔖</span>
+            <span className="metric-icon">
+              <i className="fa-regular fa-bookmark" aria-hidden="true"></i>
+            </span>
             <span className="metric-val">{savedCount}</span>
             <span className="metric-label">Saved</span>
           </div>
@@ -179,7 +181,8 @@ export default function ProfileView({
             onClick={onToggleTheme}
             aria-label="Toggle light and dark mode"
           >
-            {currentTheme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode'}
+            <i className={currentTheme === 'light' ? 'fa-regular fa-moon' : 'fa-regular fa-sun'} aria-hidden="true"></i>{' '}
+            {currentTheme === 'light' ? 'Dark Mode' : 'Light Mode'}
           </button>
         </div>
       </div>
@@ -195,7 +198,9 @@ export default function ProfileView({
             rel="noopener noreferrer"
             className="profile-ext-link"
           >
-            <span>✈ Follow @csbites on Telegram</span>
+            <span>
+              <i className="fa-brands fa-telegram" aria-hidden="true"></i> Follow @csbites on Telegram
+            </span>
             <span className="ext-arrow">↗</span>
           </a>
 

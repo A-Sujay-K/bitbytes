@@ -1,11 +1,23 @@
 import { getTrackConfig, normalizeTrack } from '../constants.js';
 import { getPostHook, extractCoreExplanation } from './slideParser.js';
 
+function loadLogoImage(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
 /**
  * Renders a crisp 1080x1920 vertical 9:16 story card onto an offscreen canvas
  * and downloads it as a PNG with the BitBytes watermark in the corner.
  */
 export async function exportSlideAsStory(post, slideIndex = 0) {
+  const logoImg = await loadLogoImage(`${import.meta.env.BASE_URL}bitbytes-logo.jpg`);
+
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1920;
@@ -26,9 +38,16 @@ export async function exportSlideAsStory(post, slideIndex = 0) {
   ctx.fillRect(0, 0, 1080, 24);
 
   // 3. Top Watermark Header
+  let titleX = 80;
+  if (logoImg && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
+    const targetH = 44;
+    const targetW = Math.round((logoImg.naturalWidth / logoImg.naturalHeight) * targetH);
+    ctx.drawImage(logoImg, 80, 92, targetW, targetH);
+    titleX = 80 + targetW + 14;
+  }
   ctx.fillStyle = '#F5F2EB';
   ctx.font = '700 42px "Space Grotesk", sans-serif';
-  ctx.fillText('⚡ BITBYTES', 80, 130);
+  ctx.fillText('BITBYTES', titleX, 130);
 
   ctx.fillStyle = track.color;
   ctx.font = '700 28px "Space Grotesk", sans-serif';

@@ -13,23 +13,23 @@ export function DesktopLeftRail({
     {
       id: 'feed',
       label: 'Home Feed',
-      icon: '⌂',
+      icon: 'fa-regular fa-house',
     },
     {
       id: 'explore',
       label: 'Explore Grid',
-      icon: '⚲',
+      icon: 'fa-solid fa-magnifying-glass',
     },
     {
       id: 'saved',
       label: 'Saved Bites',
-      icon: '🔖',
+      icon: 'fa-regular fa-bookmark',
       badge: savedCount > 0 ? savedCount : null,
     },
     {
       id: 'profile',
       label: 'Your Stats',
-      icon: '👤',
+      icon: 'fa-solid fa-chart-column',
     },
   ];
 
@@ -37,7 +37,13 @@ export function DesktopLeftRail({
     <aside className="desktop-left-rail" aria-label="Desktop Navigation">
       {/* Brand Wordmark */}
       <div className="rail-brand-header">
-        <span className="brand-logo-glyph">⚡</span>
+        <img
+          src={`${import.meta.env.BASE_URL}bitbytes-logo.jpg`}
+          alt=""
+          className="brand-logo-glyph brand-logo-img"
+          width="28"
+          height="28"
+        />
         <span className="brand-logo-text">bitbytes</span>
       </div>
 
@@ -51,7 +57,9 @@ export function DesktopLeftRail({
               className={`rail-nav-link ${isActive ? 'is-active' : ''}`}
               onClick={() => onTabChange(item.id)}
             >
-              <span className="rail-nav-icon">{item.icon}</span>
+              <span className="rail-nav-icon">
+                <i className={item.icon} aria-hidden="true"></i>
+              </span>
               <span className="rail-nav-label">{item.label}</span>
               {item.badge && <span className="rail-badge">{item.badge}</span>}
             </button>
@@ -67,7 +75,7 @@ export function DesktopLeftRail({
           rel="noopener noreferrer"
           className="btn-rail-telegram"
         >
-          Follow on Telegram ✈
+          Follow on Telegram <i className="fa-brands fa-telegram" aria-hidden="true"></i>
         </a>
 
         {/* Theme Toggle Button */}
@@ -76,7 +84,8 @@ export function DesktopLeftRail({
           className="btn-rail-theme"
           onClick={onToggleTheme}
         >
-          {currentTheme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode'}
+          <i className={currentTheme === 'light' ? 'fa-regular fa-moon' : 'fa-regular fa-sun'} aria-hidden="true"></i>{' '}
+          {currentTheme === 'light' ? 'Dark Mode' : 'Light Mode'}
         </button>
 
         {/* Operator Login Gateway */}

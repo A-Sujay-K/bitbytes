@@ -3804,3 +3804,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   box-shadow: var(--shadow-offset);
 }
 
+.brand-logo-img {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.profile-avatar-glyph.brand-logo-img {
+  width: 44px;
+  height: 44px;
+}
+
+

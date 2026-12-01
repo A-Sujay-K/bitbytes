@@ -147,7 +147,7 @@ export const HIGHLIGHTS = [
     title: 'Exam Mode',
     desc: 'OS, DBMS, Networks, DSA',
     tracks: ['Operating Systems', 'Databases & Storage', 'Computer Networks', 'DSA'],
-    icon: '📝',
+    icon: 'fa-solid fa-pen-to-square',
     color: '#FF5722',
   },
   {
@@ -155,7 +155,7 @@ export const HIGHLIGHTS = [
     title: 'Interview Classics',
     desc: 'Distributed systems & System design',
     tracks: ['Distributed Systems', 'System Design'],
-    icon: '🎯',
+    icon: 'fa-solid fa-crosshairs',
     color: '#8B5CF6',
   },
   {
@@ -163,7 +163,7 @@ export const HIGHLIGHTS = [
     title: 'Weekend Puzzles',
     desc: 'Bit manipulation & brainteasers',
     tracks: ['Weekly Puzzle'],
-    icon: '🧩',
+    icon: 'fa-solid fa-puzzle-piece',
     color: '#EF4444',
   },
   {
@@ -171,7 +171,7 @@ export const HIGHLIGHTS = [
     title: 'Beginner Friendly',
     desc: 'Foundational mental models',
     tracks: ['Operating Systems', 'Developer Tools', 'DSA'],
-    icon: '🌱',
+    icon: 'fa-solid fa-seedling',
     color: '#10B981',
   },
 ];

@@ -140,7 +140,13 @@ export default function PostCard({
               className="post-avatar-inner"
               style={{ backgroundColor: trackConfig.bgTint, color: trackConfig.color }}
             >
-              ⚡
+              <img
+                src={`${import.meta.env.BASE_URL}bitbytes-logo.jpg`}
+                alt="csbites"
+                className="brand-logo-img"
+                width="26"
+                height="26"
+              />
             </span>
           </div>
 
@@ -446,7 +452,9 @@ export default function PostCard({
             onClick={() => onToggleSave(post.id)}
             aria-label={isSaved ? 'Unsave note' : 'Save note'}
           >
-            <span className="action-icon-glyph">{isSaved ? '🔖' : '📑'}</span>
+            <span className="action-icon-glyph">
+              <i className={isSaved ? 'fa-solid fa-bookmark' : 'fa-regular fa-bookmark'} aria-hidden="true"></i>
+            </span>
           </button>
 
           {/* Share Button */}
