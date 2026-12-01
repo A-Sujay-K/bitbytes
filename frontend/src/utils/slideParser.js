@@ -165,16 +165,79 @@ export function buildPostSlides(post) {
   });
 
   // SLIDE 5: SOURCE & COMMUNITY
+  const provenance = resolvePostProvenance(post);
   slides.push({
     type: 'source',
     heading: 'Source & Discussion',
-    source: post.source || { domain: 'engineering-notebook', title: post.title, url: '#' },
+    sourceLabel: provenance.label,
+    source: provenance.item,
     telegramUrl: post.telegram_url || 'https://t.me/csbites',
     track: track,
     postTitle: post.title,
   });
 
   return slides;
+}
+
+function isValidHttpUrl(value) {
+  if (typeof value !== 'string') return false;
+  try {
+    const parsed = new URL(value.trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function extractDomain(url) {
+  try {
+    return new URL(url.trim()).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
+function resolvePostProvenance(post) {
+  if (post?.source && isValidHttpUrl(post.source.url)) {
+    const url = post.source.url.trim();
+    return {
+      label: 'SOURCE',
+      item: {
+        domain: post.source.domain || extractDomain(url),
+        title: post.source.title || post.title || url,
+        url,
+      },
+    };
+  }
+
+  if (Array.isArray(post?.references)) {
+    for (const ref of post.references) {
+      if (typeof ref === 'string' && isValidHttpUrl(ref)) {
+        const url = ref.trim();
+        return {
+          label: 'REFERENCE',
+          item: {
+            domain: extractDomain(url),
+            title: url,
+            url,
+          },
+        };
+      }
+      if (ref && typeof ref === 'object' && isValidHttpUrl(ref.url)) {
+        const url = ref.url.trim();
+        return {
+          label: 'REFERENCE',
+          item: {
+            domain: ref.domain || extractDomain(url),
+            title: ref.title || post.title || url,
+            url,
+          },
+        };
+      }
+    }
+  }
+
+  return { label: null, item: null };
 }
 
 /**

@@ -78,7 +78,31 @@ console.log('Testing slideParser.js utilities...');
   assert.strictEqual(slides[1].type, 'mental_model', 'Second slide is mental model explanation');
   assert.ok(slides.some(s => s.type === 'code'), 'Includes code slide');
   assert.ok(slides.some(s => s.type === 'complexity'), 'Includes complexity slide');
-  assert.ok(slides.some(s => s.type === 'source'), 'Includes source slide');
+  const sourceSlide = slides.find(s => s.type === 'source');
+  assert.ok(sourceSlide, 'Includes source slide');
+  assert.strictEqual(sourceSlide.source, null, 'No source or references produces null source');
+  assert.strictEqual(sourceSlide.sourceLabel, null, 'No source or references produces null sourceLabel');
+
+  const withSource = buildPostSlides({
+    ...samplePost,
+    source: { domain: 'postgresql.org', title: 'MVCC Docs', url: 'https://www.postgresql.org/docs/current/mvcc.html' },
+    references: [{ title: 'Ignored Ref', url: 'https://example.com/ref' }],
+  });
+  const s1 = withSource.find(s => s.type === 'source');
+  assert.strictEqual(s1.sourceLabel, 'SOURCE');
+  assert.strictEqual(s1.source.url, 'https://www.postgresql.org/docs/current/mvcc.html');
+
+  const withRefOnly = buildPostSlides({
+    ...samplePost,
+    references: [
+      { title: 'Bad Ref', url: 'javascript:alert(1)' },
+      { title: 'Redis Eviction', url: 'https://redis.io/docs/latest/develop/reference/eviction/' },
+    ],
+  });
+  const s2 = withRefOnly.find(s => s.type === 'source');
+  assert.strictEqual(s2.sourceLabel, 'REFERENCE');
+  assert.strictEqual(s2.source.url, 'https://redis.io/docs/latest/develop/reference/eviction/');
+  assert.strictEqual(s2.source.domain, 'redis.io');
 
   console.log('✅ buildPostSlides passed');
 }

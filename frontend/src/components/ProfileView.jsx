@@ -4,7 +4,6 @@ import { exportMyData } from '../services/readerAuth.js';
 import {
   TELEGRAM_URL,
   GITHUB_REPO_URL,
-  STATS_COMMUNITY_SUBSCRIBERS,
 } from '../constants.js';
 
 export default function ProfileView({
@@ -62,7 +61,7 @@ export default function ProfileView({
               {currentUser ? `@${currentUser.username}` : 'B.Tech Engineer'}
             </h2>
             <span className="visitor-badge">
-              {currentUser ? 'Verified Reader • Cloud Sync' : 'Anonymous Learner • Local Storage'}
+              {currentUser ? 'Signed-in Reader • Cloud Sync' : 'Anonymous Learner • Local Storage'}
             </span>
           </div>
         </div>
@@ -197,7 +196,7 @@ export default function ProfileView({
             className="profile-ext-link"
           >
             <span>✈ Follow @csbites on Telegram</span>
-            <span className="ext-badge">{STATS_COMMUNITY_SUBSCRIBERS} members</span>
+            <span className="ext-arrow">↗</span>
           </a>
 
           <a
@@ -262,7 +261,7 @@ export default function ProfileView({
       )}
 
       <footer className="profile-disclaimer">
-        BitBytes is 100% tracker-free. Your data is encrypted and stored exclusively to empower your engineering journey.
+        Passwords are salted and hashed with scrypt. Sessions use httpOnly cookies. No third-party analytics or ad trackers are loaded.
       </footer>
     </section>
   );

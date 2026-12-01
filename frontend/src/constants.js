@@ -9,8 +9,6 @@ export const TELEGRAM_APP_URL = 'tg://resolve?domain=csbites';
 export const GITHUB_REPO_URL = 'https://github.com/akshithaaballal/bitbytes';
 export const DISPATCH_CADENCE = 'Twice daily drops (~8:30 AM & 8:30 PM IST)';
 
-// Telegram community real verified stats
-export const STATS_COMMUNITY_SUBSCRIBERS = '1.2k+';
 export const LAUNCH_DATE_ISO = '2026-10-10T00:00:00Z';
 
 /**

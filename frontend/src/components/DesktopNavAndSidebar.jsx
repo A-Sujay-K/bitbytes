@@ -1,5 +1,5 @@
 import React from 'react';
-import { TELEGRAM_URL, DISPATCH_CADENCE, STATS_COMMUNITY_SUBSCRIBERS } from '../constants.js';
+import { TELEGRAM_URL } from '../constants.js';
 
 export function DesktopLeftRail({
   activeTab = 'feed',

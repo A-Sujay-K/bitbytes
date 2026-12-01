@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   TELEGRAM_URL,
   TELEGRAM_CHANNEL_HANDLE,
-  STATS_COMMUNITY_SUBSCRIBERS,
   DISPATCH_CADENCE,
   LAUNCH_DATE_ISO,
   HIGHLIGHTS,
@@ -87,9 +86,6 @@ export default function ProfileHero({
         <div className="profile-info-column">
           <div className="profile-handle-row">
             <h1 className="profile-handle">csbites</h1>
-            <span className="profile-verified-badge" title="Official Telegram Community">
-              ✓
-            </span>
           </div>
 
           {/* Real stats row (only real numbers) */}
@@ -101,10 +97,6 @@ export default function ProfileHero({
             <div className="stat-item">
               <span className="stat-num">{daysRunning}+</span>
               <span className="stat-label">days running</span>
-            </div>
-            <div className="stat-item">
-              <span className="stat-num">{STATS_COMMUNITY_SUBSCRIBERS}</span>
-              <span className="stat-label">students</span>
             </div>
           </div>
         </div>

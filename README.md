@@ -8,10 +8,10 @@ BitBytes reimagines technical learning for Gen Z students: bite-sized systems en
 ```
 ┌────────────────────────────────────────────────────────┐
 │                   Reader Clients                       │
-│    Mobile & Desktop Web (React / Vite Static PWA)      │
+│    Mobile & Desktop Web (React / Vite Static App)      │
 │  - Mandatory Reader Login / Signup Gate                │
 │  - Cross-device Progress & Streak Sync                 │
-│  - Calendar Activity View & Offline Queue              │
+│  - Calendar Activity View & Offline Event Queue        │
 └───────────────┬────────────────────────┬───────────────┘
                 │ Reads /feed.json       │ Auth & Progress
                 ▼                        ▼
@@ -22,11 +22,11 @@ BitBytes reimagines technical learning for Gen Z students: bite-sized systems en
 └───────────────▲───────────────┘ │  - Refresh Token Rotation & Families │
                 │ Updates feed    │  - Rate Limiting & Lockout Guard     │
 ┌───────────────┴───────────────┐ └──────────────────┬───────────────────┘
-│  Twice-Daily Pipeline (GHA)   │                    │ Async Mirroring
+│  Twice-Daily Pipeline (GHA)   │                    │ Best-Effort Mirror
 │  Search/RSS/arXiv -> Telegram │                    ▼
 │  Social Card Renderer         │ ┌──────────────────────────────────────┐
-│  Cosmitude Bridge Telemetry   │ │  Python Agent Wrapper & Cosmitude    │
-└───────────────────────────────┘ │  Mirror Storage (/reader/*)          │
+│  Cosmitude Bridge Telemetry   │ │  Python Agent Wrapper (/reader/*)    │
+└───────────────────────────────┘ │  In-Memory Cache Only (Not Durable)  │
                                   └──────────────────────────────────────┘
 
 ┌────────────────────────────────────────────────────────┐
@@ -56,7 +56,6 @@ sequenceDiagram
     MW->>DB: Query user & verify scrypt hash (constant-time)
     MW->>DB: Insert rotated refresh token hash & create session
     MW-->>Wrapper: Async mirror user registration (POST /reader/users)
-    Wrapper-->>Bridge: Asynchronous backup replication
     MW-->>Reader: HTTP 200 + Set-Cookie (bitbytes_access: 15m, bitbytes_refresh: 30d/session)
 
     Note over Reader,MW: Progress Tracking & Cross-Device Sync
@@ -71,9 +70,9 @@ sequenceDiagram
     MW-->>Reader: Return reading history, streaks & active dates
 ```
 
-### Storage Decision: Local SQLite + Asynchronous Bridge Mirroring
+### Storage Decision: Local SQLite + In-Memory Wrapper Mirror
 - **Analysis:** The Cosmitude Bridge operates via a ~10-second polling client loop (`syncUserData` / `clienntSync`) optimized for forum message flows rather than low-latency, transactional CRUD operations. Synchronous auth flows require sub-100ms response times.
-- **Implementation:** BitBytes uses **Local SQLite** (`node:sqlite` in WAL mode) as the authoritative, synchronous source of truth for reader credentials, sessions, and activity logs. All user creations, updates, and progress events are asynchronously mirrored to the Python Agent Wrapper (`/reader/users`, `/reader/progress`) and Cosmitude Bridge as a durable backup log.
+- **Implementation:** BitBytes uses **Local SQLite** (`node:sqlite` in WAL mode) as the sole persistent source of truth for reader credentials, sessions, and activity logs. User creations, progress events, and deletions are asynchronously forwarded to the Python Agent Wrapper (`/reader/users`, `/reader/progress`), which currently stores them only in Python in-memory dictionaries (not persisted to disk and not replicated to Cosmitude Bridge).
 
 ### Session Management & "Remember Me"
 - **Access Tokens:** Short-lived HMAC-SHA256 tokens (15-minute expiration) delivered in `httpOnly`, `Secure` (in production), `SameSite=Lax` cookies (`bitbytes_access`).
@@ -84,13 +83,13 @@ sequenceDiagram
 
 ### Static `feed.json` Gating Caveat
 > [!NOTE]
-> `feed.json` and note archives are distributed as static files for high performance, CDN caching, and offline PWA resilience. The reader login modal is a client-side personalization, streak tracking, and engagement gate. It does not provide cryptographic DRM or server-side paywalling of static educational content.
+> `feed.json` and note archives are distributed as static files for high performance and CDN caching. The reader login modal is a client-side personalization, streak tracking, and engagement gate. It does not provide cryptographic DRM or server-side paywalling of static educational content.
 
 ### DPDP Act Compliance & Data Sovereignty
 - **Consent:** Explicit consent checkbox acknowledging privacy practices under India's Digital Personal Data Protection (DPDP) Act 2023.
 - **Minimal Collection:** No personal identifiable information (PII) required—readers register with a handle and password only.
 - **Export My Data:** Complete self-service JSON data export via `GET /api/auth/export-my-data`.
-- **Right to Erasure:** Complete account and progress deletion via `DELETE /api/auth/delete-account`, with cascading removal from local SQLite and mirrored deletion upstream.
+- **Right to Erasure:** Complete account and progress deletion via `DELETE /api/auth/delete-account`, with cascading removal from local SQLite and deletion of the in-memory copy on the Python Agent Wrapper if configured.
 
 ---
 

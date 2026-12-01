@@ -356,19 +356,30 @@ export default function PostCard({
             </div>
 
             <div className="source-domain-card">
-              <span className="source-label">VERIFIED SOURCE:</span>
-              <a
-                href={currentSlideData.source.url || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="source-title-link"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {currentSlideData.source.domain || 'Engineering Notebook'} ↗
-              </a>
-              <span className="source-full-title">
-                {currentSlideData.source.title}
-              </span>
+              {currentSlideData.source ? (
+                <>
+                  <span className="source-label">{currentSlideData.sourceLabel || 'SOURCE'}:</span>
+                  <a
+                    href={currentSlideData.source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="source-title-link"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {currentSlideData.source.domain || currentSlideData.source.url} ↗
+                  </a>
+                  <span className="source-full-title">
+                    {currentSlideData.source.title}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="source-label">SOURCE</span>
+                  <span className="source-full-title">
+                    No source is available for this bite.
+                  </span>
+                </>
+              )}
             </div>
 
             <div className="source-actions-group">
