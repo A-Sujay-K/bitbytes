@@ -2638,5 +2638,106 @@
       "path": "archive/2026-10-17_2150_day_01.md"
     },
     "skipped_reason": null
+  },
+  {
+    "id": "day_02",
+    "timestamp": "2026-12-01T05:20:38.326826+00:00",
+    "track": "System Design 101",
+    "title": "Caching Strategies: Cache-Aside vs Write-Through",
+    "subtitle": "How large-scale distributed systems achieve sub-millisecond reads",
+    "summary": "Caching places high-frequency data in lightning-fast in-memory stores (like Redis or Memcached) to prevent exhausting your primary database.",
+    "source": null,
+    "references": [
+      {
+        "title": "Redis Documentation: Key eviction",
+        "url": "https://redis.io/docs/latest/develop/reference/eviction/"
+      }
+    ],
+    "source_count": 1,
+    "engine": "content_bank_fallback",
+    "fallback_used": true,
+    "fallback_reason": "All tiers exhausted: T1 filtered_out (30 raw leads); T2 attempts exhausted (5 tried); T3 attempts exhausted (5 tried)",
+    "attempts": [
+      {
+        "url": "https://blog.cloudflare.com/open-clairic/",
+        "domain": "cloudflare.com",
+        "engine": "direct_http",
+        "chars": 12000,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "https://blog.cloudflare.com/adapting-to-ai-penetration-testing-orchestrators/",
+        "domain": "cloudflare.com",
+        "engine": "direct_http",
+        "chars": 12000,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "https://blog.cloudflare.com/dns-targeted-zone-builds/",
+        "domain": "cloudflare.com",
+        "engine": "direct_http",
+        "chars": 12000,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+        "domain": "simonwillison.net",
+        "engine": "direct_http",
+        "chars": 6325,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "https://simonwillison.net/2026/Nov/26/sqlite3-rsync/",
+        "domain": "simonwillison.net",
+        "engine": "direct_http",
+        "chars": 2564,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "http://arxiv.org/abs/2611.40439v1",
+        "domain": "arxiv.org",
+        "engine": "direct_http",
+        "chars": 1088,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "http://arxiv.org/abs/2611.40429v1",
+        "domain": "arxiv.org",
+        "engine": "direct_http",
+        "chars": 1079,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "http://arxiv.org/abs/2611.40422v1",
+        "domain": "arxiv.org",
+        "engine": "direct_http",
+        "chars": 1344,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "http://arxiv.org/abs/2611.40392v1",
+        "domain": "arxiv.org",
+        "engine": "direct_http",
+        "chars": 1085,
+        "reject_reason": "llm_error: rejected or empty output"
+      },
+      {
+        "url": "http://arxiv.org/abs/2611.40316v1",
+        "domain": "arxiv.org",
+        "engine": "direct_http",
+        "chars": 1058,
+        "reject_reason": "llm_error: rejected or empty output"
+      }
+    ],
+    "telegram": {
+      "ok": true,
+      "message_id": 182,
+      "url": "https://t.me/csbites/182"
+    },
+    "git": {
+      "ok": true,
+      "path": "archive/2026-10-19_0035_day_02.md"
+    },
+    "skipped_reason": null
   }
 ]
