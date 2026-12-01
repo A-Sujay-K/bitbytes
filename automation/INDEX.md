@@ -135,10 +135,3 @@
 | 2026-11-29 21:58 | **Sunday** | Weekly Recap & Puzzle | [Weekly Challenge: The 25 Horses Puzzle](archive/2026-10-17_1948_day_07.md) | Content Bank |
 | 2026-11-30 12:41 | **Monday** | DSA Bite | [Mastering the Two-Pointer Technique](archive/2026-10-17_2150_day_01.md) | Content Bank |
 | 2026-12-01 05:20 | **Tuesday** | System Design 101 | [Caching Strategies: Cache-Aside vs Write-Through](archive/2026-10-19_0035_day_02.md) | Content Bank |
-| 2026-11-25 05:35 | **Wednesday** | AI | [Agentic Tool Use and Environment Interaction](archive/2026-11-25_0535_radar_20261125_0535.md) | [simonwillison.net](https://simonwillison.net/2026/Nov/24/llm-inflection-points) |
-| 2026-11-26 11:28 | **Thursday** | Core CS: Operating Systems | [Process vs Thread Explained Visually](archive/2026-10-12_day_03.md) | Content Bank |
-| 2026-11-27 08:18 | **Friday** | systems | [Targeted Delta Materialization and Change Propagation](archive/2026-11-27_0818_radar_20261127_0818.md) | [cloudflare.com](https://blog.cloudflare.com/dns-targeted-zone-builds) |
-| 2026-11-28 14:58 | **Saturday** | Systems & Databases | [Page-Level Delta Synchronization Protocols](archive/2026-11-28_1458_radar_20261128_1458.md) | [simonwillison.net](https://simonwillison.net/2026/Nov/26/sqlite3-rsync) |
-| 2026-11-29 05:26 | **Sunday** | Artificial Intelligence | [Looped Transformer Layer Weight Sharing](archive/2026-11-29_0526_radar_20261129_0526.md) | [simonwillison.net](https://simonwillison.net/2026/Nov/23/glm-54) |
-| 2026-12-01 05:18 | **Tuesday** | AI & Systems | [Graph-Based State Orchestration in AI Agents](archive/2026-12-01_0518_radar_20261201_0518.md) | [cloudflare.com](https://blog.cloudflare.com/adapting-to-ai-penetration-testing-orchestrators) |
-| 2026-12-01 05:38 | **Tuesday** | systems | [Targeted Delta Materialization and Incremental Builds](archive/2026-12-01_0538_radar_20261201_0538.md) | [cloudflare.com](https://blog.cloudflare.com/dns-targeted-zone-builds) |
