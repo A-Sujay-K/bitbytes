@@ -35,9 +35,6 @@ export default function LandingPage({
   onDeleteAccount,
 }) {
   const [feedPosts, setFeedPosts] = useState([]);
-  const [feedTotal, setFeedTotal] = useState(0);
-  const [feedStartedAt, setFeedStartedAt] = useState(null);
-  const [readersCount, setReadersCount] = useState(null);
   const [feedLoading, setFeedLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('feed');
   const [visibleCount, setVisibleCount] = useState(INITIAL_PAGE_SIZE);
@@ -83,13 +80,6 @@ export default function LandingPage({
       .then((data) => {
         if (data && Array.isArray(data.posts)) {
           setFeedPosts(data.posts);
-          setFeedTotal(typeof data.total === 'number' ? data.total : data.posts.length);
-          if (data.started_at) {
-            setFeedStartedAt(data.started_at);
-          } else if (data.posts.length > 0) {
-            const dates = data.posts.map((p) => p.date).filter(Boolean).sort();
-            if (dates[0]) setFeedStartedAt(dates[0]);
-          }
         }
       })
       .catch((err) => {
@@ -98,16 +88,6 @@ export default function LandingPage({
       .finally(() => {
         setFeedLoading(false);
       });
-
-    const apiBase = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '') + '/api';
-    fetch(`${apiBase}/stats`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && typeof data.readersCount === 'number') {
-          setReadersCount(data.readersCount);
-        }
-      })
-      .catch(() => {});
   }, []);
 
   // Listen for hash changes (#p/<id>)
@@ -278,9 +258,7 @@ export default function LandingPage({
             <div className="feed-tab-view">
               {/* Profile Header Hero */}
               <ProfileHero
-                totalBites={feedTotal}
-                startedAt={feedStartedAt}
-                readersCount={readersCount}
+                totalBites={feedPosts.length}
                 onSelectHighlight={handleSelectHighlight}
               />
 
@@ -365,7 +343,7 @@ export default function LandingPage({
           {/* TAB 4: VISITOR PROFILE & STATS */}
           {activeTab === 'profile' && (
             <ProfileView
-              totalBites={feedTotal}
+              totalBites={feedPosts.length}
               streakData={streakData}
               readCount={readSet.size}
               savedCount={savedPosts.length}
@@ -389,7 +367,7 @@ export default function LandingPage({
         {/* Column 3: Desktop Right Utility Sidebar */}
         <DesktopRightSidebar
           streakData={streakData}
-          totalBites={feedTotal}
+          totalBites={feedPosts.length}
           readCount={readSet.size}
           onSurpriseMe={handleSurpriseMe}
         />

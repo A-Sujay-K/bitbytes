@@ -3,14 +3,14 @@ import { db } from '../db.js';
 
 export const ACTIVITY_QUALIFYING_CRITERIA = 'Finishing a lesson (read event) or viewing a story slide';
 
-export async function recordEvents(userId, events) {
+export function recordEvents(userId, events) {
   if (!Array.isArray(events) || events.length === 0) return { inserted: 0 };
 
-  const insertSql = `
+  const insertStmt = db.prepare(`
     INSERT INTO reader_progress (id, user_id, post_id, type, timestamp, tz, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(user_id, post_id, type) DO UPDATE SET timestamp = excluded.timestamp
-  `;
+  `);
 
   let inserted = 0;
   const now = new Date().toISOString();
@@ -26,16 +26,16 @@ export async function recordEvents(userId, events) {
     const timestamp = ev.timestamp || now;
     const tz = ev.tz || 'Asia/Kolkata';
 
-    await db.run(insertSql, id, userId, ev.postId, ev.type, timestamp, tz, now);
+    insertStmt.run(id, userId, ev.postId, ev.type, timestamp, tz, now);
     inserted++;
   }
 
   return { inserted };
 }
 
-export async function getUserProgress(userId) {
-  const user = await db.get('SELECT preferences FROM readers WHERE id = ?', userId);
-  const rows = await db.all('SELECT post_id, type, timestamp, tz FROM reader_progress WHERE user_id = ? ORDER BY timestamp DESC', userId);
+export function getUserProgress(userId) {
+  const user = db.prepare('SELECT preferences FROM readers WHERE id = ?').get(userId);
+  const rows = db.prepare('SELECT post_id, type, timestamp, tz FROM reader_progress WHERE user_id = ? ORDER BY timestamp DESC').all(userId);
 
   const likes = new Set();
   const saves = new Set();
@@ -82,8 +82,8 @@ export async function getUserProgress(userId) {
   };
 }
 
-export async function updateUserPreferences(userId, newPrefs) {
-  const current = await db.get('SELECT preferences FROM readers WHERE id = ?', userId);
+export function updateUserPreferences(userId, newPrefs) {
+  const current = db.prepare('SELECT preferences FROM readers WHERE id = ?').get(userId);
   let merged = {};
   try {
     merged = JSON.parse(current?.preferences || '{}');
@@ -95,8 +95,7 @@ export async function updateUserPreferences(userId, newPrefs) {
   }
 
   const updatedStr = JSON.stringify(merged);
-  await db.run(
-    'UPDATE readers SET preferences = ?, updated_at = ? WHERE id = ?',
+  db.prepare('UPDATE readers SET preferences = ?, updated_at = ? WHERE id = ?').run(
     updatedStr,
     new Date().toISOString(),
     userId

@@ -4,11 +4,11 @@ import { exportMyData } from '../services/readerAuth.js';
 import {
   TELEGRAM_URL,
   GITHUB_REPO_URL,
-  TELEGRAM_CHANNEL_HANDLE,
+  STATS_COMMUNITY_SUBSCRIBERS,
 } from '../constants.js';
 
 export default function ProfileView({
-  totalBites = 0,
+  totalBites = 100,
   streakData = { count: 1 },
   readCount = 0,
   savedCount = 0,
@@ -55,11 +55,7 @@ export default function ProfileView({
       <div className="visitor-card">
         <div className="visitor-card-header">
           <div className="visitor-avatar">
-            <img
-              src={`${import.meta.env.BASE_URL}logo.png`}
-              alt="bitbytes"
-              className="visitor-avatar-img"
-            />
+            <span>⚡</span>
           </div>
           <div className="visitor-identity">
             <h2 className="visitor-name">
@@ -86,9 +82,7 @@ export default function ProfileView({
           </div>
 
           <div className="metric-box">
-            <span className="metric-icon">
-              <i className="fa-regular fa-bookmark" aria-hidden="true" />
-            </span>
+            <span className="metric-icon">🔖</span>
             <span className="metric-val">{savedCount}</span>
             <span className="metric-label">Saved</span>
           </div>
@@ -186,17 +180,7 @@ export default function ProfileView({
             onClick={onToggleTheme}
             aria-label="Toggle light and dark mode"
           >
-            {currentTheme === 'light' ? (
-              <>
-                <i className="fa-regular fa-moon" aria-hidden="true" />
-                <span>Dark Mode</span>
-              </>
-            ) : (
-              <>
-                <i className="fa-regular fa-sun" aria-hidden="true" />
-                <span>Light Mode</span>
-              </>
-            )}
+            {currentTheme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode'}
           </button>
         </div>
       </div>
@@ -212,10 +196,8 @@ export default function ProfileView({
             rel="noopener noreferrer"
             className="profile-ext-link"
           >
-            <span>
-              <i className="fa-brands fa-telegram" aria-hidden="true" /> Follow @csbites on Telegram
-            </span>
-            <span className="ext-badge">{TELEGRAM_CHANNEL_HANDLE}</span>
+            <span>✈ Follow @csbites on Telegram</span>
+            <span className="ext-badge">{STATS_COMMUNITY_SUBSCRIBERS} members</span>
           </a>
 
           <a

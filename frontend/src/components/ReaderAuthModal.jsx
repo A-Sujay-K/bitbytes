@@ -70,13 +70,7 @@ export default function ReaderAuthModal({ onAuthSuccess, onGoToOperator }) {
       <div className="reader-auth-card">
         {/* Brand Header */}
         <div className="auth-brand-header">
-          <div className="auth-badge-glyph">
-            <img
-              src={`${import.meta.env.BASE_URL}logo.png`}
-              alt="BitBytes"
-              className="auth-badge-img"
-            />
-          </div>
+          <div className="auth-badge-glyph">⚡</div>
           <h2 id="auth-modal-title" className="auth-brand-title">BitBytes</h2>
           <p className="auth-brand-tagline">Daily CS mental models before your chai cools down</p>
         </div>

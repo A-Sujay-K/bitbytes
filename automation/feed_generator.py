@@ -288,12 +288,8 @@ def generate_feed_json(base_dir: str = None) -> str:
             "read_minutes": read_minutes
         })
 
-    timestamps = [h.get("timestamp") for h in history if h and h.get("timestamp")]
-    started_at = min(timestamps) if timestamps else None
-
     feed_data = {
         "total": len(history),
-        "started_at": started_at,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "posts": posts_list
     }

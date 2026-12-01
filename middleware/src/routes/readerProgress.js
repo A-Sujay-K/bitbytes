@@ -13,10 +13,10 @@ const router = Router();
 // -------------------------------------------------------------
 // GET /api/progress
 // -------------------------------------------------------------
-router.get('/', requireReaderAuth, async (req, res) => {
+router.get('/', requireReaderAuth, (req, res) => {
   const userId = req.reader.id;
   try {
-    const data = await getUserProgress(userId);
+    const data = getUserProgress(userId);
     return res.json({ ok: true, progress: data });
   } catch (err) {
     console.error('[progress/get]', err);
@@ -27,7 +27,7 @@ router.get('/', requireReaderAuth, async (req, res) => {
 // -------------------------------------------------------------
 // POST /api/progress/events
 // -------------------------------------------------------------
-router.post('/events', requireReaderAuth, verifyCsrf, async (req, res) => {
+router.post('/events', requireReaderAuth, verifyCsrf, (req, res) => {
   const userId = req.reader.id;
   const { events } = req.body || {};
 
@@ -44,7 +44,7 @@ router.post('/events', requireReaderAuth, verifyCsrf, async (req, res) => {
   }
 
   try {
-    const { inserted } = await recordEvents(userId, events);
+    const { inserted } = recordEvents(userId, events);
 
     // Asynchronously mirror progress events to Agent Wrapper
     agentAdapter.mirrorReaderProgress({
@@ -62,12 +62,12 @@ router.post('/events', requireReaderAuth, verifyCsrf, async (req, res) => {
 // -------------------------------------------------------------
 // PUT /api/progress/preferences
 // -------------------------------------------------------------
-router.put('/preferences', requireReaderAuth, verifyCsrf, async (req, res) => {
+router.put('/preferences', requireReaderAuth, verifyCsrf, (req, res) => {
   const userId = req.reader.id;
   const { theme, timezone } = req.body || {};
 
   try {
-    const updated = await updateUserPreferences(userId, { theme, timezone });
+    const updated = updateUserPreferences(userId, { theme, timezone });
     return res.json({ ok: true, preferences: updated });
   } catch (err) {
     console.error('[progress/preferences]', err);
