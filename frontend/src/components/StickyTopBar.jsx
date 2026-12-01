@@ -15,7 +15,13 @@ export default function StickyTopBar({
           onClick={onLogoClick}
           aria-label="BitBytes Home"
         >
-          <span className="logo-glyph">⚡</span>
+          <span className="logo-glyph">
+            <img
+              src={`${import.meta.env.BASE_URL}logo.png`}
+              alt=""
+              className="topbar-logo-img"
+            />
+          </span>
           <span className="logo-text">bitbytes</span>
         </button>
 
@@ -26,7 +32,11 @@ export default function StickyTopBar({
             onClick={onToggleTheme}
             aria-label="Toggle dark/light theme"
           >
-            {currentTheme === 'light' ? '🌙' : '☀️'}
+            {currentTheme === 'light' ? (
+              <i className="fa-regular fa-moon" aria-hidden="true" />
+            ) : (
+              <i className="fa-regular fa-sun" aria-hidden="true" />
+            )}
           </button>
 
           <a

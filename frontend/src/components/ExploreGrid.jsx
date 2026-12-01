@@ -48,7 +48,9 @@ export default function ExploreGrid({
     <section className="explore-grid-container" aria-label="Explore Notes">
       {/* Search Input Bar */}
       <div className="explore-search-bar">
-        <span className="search-icon-glyph">⚲</span>
+        <span className="search-icon-glyph">
+          <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+        </span>
         <input
           ref={searchInputRef}
           type="search"

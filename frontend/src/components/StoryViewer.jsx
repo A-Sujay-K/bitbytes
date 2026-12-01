@@ -297,7 +297,11 @@ export default function StoryViewer({
             }}
             aria-label={saved ? 'Unsave note' : 'Save note'}
           >
-            {saved ? '🔖' : '📑'}
+            {saved ? (
+              <i className="fa-solid fa-bookmark" aria-hidden="true" />
+            ) : (
+              <i className="fa-regular fa-bookmark" aria-hidden="true" />
+            )}
           </button>
 
           <button

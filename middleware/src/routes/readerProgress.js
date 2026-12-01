@@ -13,10 +13,10 @@ const router = Router();
 // -------------------------------------------------------------
 // GET /api/progress
 // -------------------------------------------------------------
-router.get('/', requireReaderAuth, (req, res) => {
+router.get('/', requireReaderAuth, async (req, res) => {
   const userId = req.reader.id;
   try {
-    const data = getUserProgress(userId);
+    const data = await getUserProgress(userId);
     return res.json({ ok: true, progress: data });
   } catch (err) {
     console.error('[progress/get]', err);
@@ -27,7 +27,7 @@ router.get('/', requireReaderAuth, (req, res) => {
 // -------------------------------------------------------------
 // POST /api/progress/events
 // -------------------------------------------------------------
-router.post('/events', requireReaderAuth, verifyCsrf, (req, res) => {
+router.post('/events', requireReaderAuth, verifyCsrf, async (req, res) => {
   const userId = req.reader.id;
   const { events } = req.body || {};
 
@@ -44,7 +44,7 @@ router.post('/events', requireReaderAuth, verifyCsrf, (req, res) => {
   }
 
   try {
-    const { inserted } = recordEvents(userId, events);
+    const { inserted } = await recordEvents(userId, events);
 
     // Asynchronously mirror progress events to Agent Wrapper
     agentAdapter.mirrorReaderProgress({
@@ -62,12 +62,12 @@ router.post('/events', requireReaderAuth, verifyCsrf, (req, res) => {
 // -------------------------------------------------------------
 // PUT /api/progress/preferences
 // -------------------------------------------------------------
-router.put('/preferences', requireReaderAuth, verifyCsrf, (req, res) => {
+router.put('/preferences', requireReaderAuth, verifyCsrf, async (req, res) => {
   const userId = req.reader.id;
   const { theme, timezone } = req.body || {};
 
   try {
-    const updated = updateUserPreferences(userId, { theme, timezone });
+    const updated = await updateUserPreferences(userId, { theme, timezone });
     return res.json({ ok: true, preferences: updated });
   } catch (err) {
     console.error('[progress/preferences]', err);

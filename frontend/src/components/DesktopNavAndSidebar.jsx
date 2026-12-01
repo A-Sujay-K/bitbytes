@@ -1,5 +1,5 @@
 import React from 'react';
-import { TELEGRAM_URL, DISPATCH_CADENCE, STATS_COMMUNITY_SUBSCRIBERS } from '../constants.js';
+import { TELEGRAM_URL } from '../constants.js';
 
 export function DesktopLeftRail({
   activeTab = 'feed',
@@ -13,23 +13,23 @@ export function DesktopLeftRail({
     {
       id: 'feed',
       label: 'Home Feed',
-      icon: '⌂',
+      icon: <i className="fa-regular fa-house" aria-hidden="true" />,
     },
     {
       id: 'explore',
       label: 'Explore Grid',
-      icon: '⚲',
+      icon: <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />,
     },
     {
       id: 'saved',
       label: 'Saved Bites',
-      icon: '🔖',
+      icon: <i className="fa-regular fa-bookmark" aria-hidden="true" />,
       badge: savedCount > 0 ? savedCount : null,
     },
     {
       id: 'profile',
       label: 'Your Stats',
-      icon: '👤',
+      icon: <i className="fa-solid fa-chart-column" aria-hidden="true" />,
     },
   ];
 
@@ -37,7 +37,13 @@ export function DesktopLeftRail({
     <aside className="desktop-left-rail" aria-label="Desktop Navigation">
       {/* Brand Wordmark */}
       <div className="rail-brand-header">
-        <span className="brand-logo-glyph">⚡</span>
+        <span className="brand-logo-glyph">
+          <img
+            src={`${import.meta.env.BASE_URL}logo.png`}
+            alt="bitbytes"
+            className="brand-logo-img"
+          />
+        </span>
         <span className="brand-logo-text">bitbytes</span>
       </div>
 
@@ -67,7 +73,8 @@ export function DesktopLeftRail({
           rel="noopener noreferrer"
           className="btn-rail-telegram"
         >
-          Follow on Telegram ✈
+          <span>Follow on Telegram</span>
+          <i className="fa-brands fa-telegram" aria-hidden="true" />
         </a>
 
         {/* Theme Toggle Button */}
@@ -76,7 +83,17 @@ export function DesktopLeftRail({
           className="btn-rail-theme"
           onClick={onToggleTheme}
         >
-          {currentTheme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode'}
+          {currentTheme === 'light' ? (
+            <>
+              <i className="fa-regular fa-moon" aria-hidden="true" />
+              <span>Dark Mode</span>
+            </>
+          ) : (
+            <>
+              <i className="fa-regular fa-sun" aria-hidden="true" />
+              <span>Light Mode</span>
+            </>
+          )}
         </button>
 
         {/* Operator Login Gateway */}
@@ -94,7 +111,7 @@ export function DesktopLeftRail({
 
 export function DesktopRightSidebar({
   streakData = { count: 1 },
-  totalBites = 100,
+  totalBites = 0,
   readCount = 0,
   onSurpriseMe,
 }) {

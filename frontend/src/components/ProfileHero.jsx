@@ -2,25 +2,24 @@ import React, { useState, useEffect } from 'react';
 import {
   TELEGRAM_URL,
   TELEGRAM_CHANNEL_HANDLE,
-  STATS_COMMUNITY_SUBSCRIBERS,
   DISPATCH_CADENCE,
-  LAUNCH_DATE_ISO,
   HIGHLIGHTS,
 } from '../constants.js';
 
 export default function ProfileHero({
-  totalBites = 100,
+  totalBites = 0,
+  startedAt = null,
+  readersCount = null,
   onSelectHighlight,
 }) {
   const [copySuccess, setCopySuccess] = useState(false);
   const [showQrPopover, setShowQrPopover] = useState(false);
   const [countdownStr, setCountdownStr] = useState('00:00:00');
 
-  // Calculate real days running from launch date
-  const daysRunning = Math.max(
-    1,
-    Math.floor((Date.now() - new Date(LAUNCH_DATE_ISO).getTime()) / (1000 * 60 * 60 * 24))
-  );
+  // Calculate real days running from earliest published post in records
+  const daysRunning = startedAt
+    ? Math.max(1, Math.floor((Date.now() - new Date(startedAt).getTime()) / (1000 * 60 * 60 * 24)))
+    : '—';
 
   // Live ticking countdown to next drop (8:30 AM or 8:30 PM Indian Standard Time, UTC+5:30)
   useEffect(() => {
@@ -76,10 +75,14 @@ export default function ProfileHero({
   return (
     <header className="profile-hero-section">
       <div className="profile-hero-top">
-        {/* Profile Avatar with signature neo-brutalist ink ring */}
+        {/* Profile Avatar with signature ink ring */}
         <div className="profile-avatar-outer">
           <div className="profile-avatar-inner">
-            <span className="profile-avatar-glyph">⚡</span>
+            <img
+              src={`${import.meta.env.BASE_URL}logo.png`}
+              alt="csbites"
+              className="profile-avatar-img"
+            />
           </div>
         </div>
 
@@ -92,19 +95,19 @@ export default function ProfileHero({
             </span>
           </div>
 
-          {/* Real stats row (only real numbers) */}
+          {/* Real stats row (derived from records) */}
           <div className="profile-stats-row">
             <div className="stat-item">
               <span className="stat-num">{totalBites}</span>
               <span className="stat-label">bites</span>
             </div>
             <div className="stat-item">
-              <span className="stat-num">{daysRunning}+</span>
+              <span className="stat-num">{daysRunning}</span>
               <span className="stat-label">days running</span>
             </div>
             <div className="stat-item">
-              <span className="stat-num">{STATS_COMMUNITY_SUBSCRIBERS}</span>
-              <span className="stat-label">students</span>
+              <span className="stat-num">{readersCount !== null ? readersCount : '—'}</span>
+              <span className="stat-label">readers</span>
             </div>
           </div>
         </div>
@@ -126,7 +129,8 @@ export default function ProfileHero({
           rel="noopener noreferrer"
           className="btn-primary-follow"
         >
-          Follow on Telegram ✈
+          <span>Follow on Telegram</span>
+          <i className="fa-brands fa-telegram" aria-hidden="true" />
         </a>
 
         <button
@@ -194,7 +198,9 @@ export default function ProfileHero({
               className="highlight-ring"
               style={{ borderColor: h.color }}
             >
-              <span className="highlight-icon">{h.icon}</span>
+              <span className="highlight-icon" style={{ color: h.color }}>
+                <i className={h.iconClass} aria-hidden="true" />
+              </span>
             </div>
             <span className="highlight-title">{h.title}</span>
           </button>

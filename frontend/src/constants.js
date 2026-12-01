@@ -9,10 +9,6 @@ export const TELEGRAM_APP_URL = 'tg://resolve?domain=csbites';
 export const GITHUB_REPO_URL = 'https://github.com/akshithaaballal/bitbytes';
 export const DISPATCH_CADENCE = 'Twice daily drops (~8:30 AM & 8:30 PM IST)';
 
-// Telegram community real verified stats
-export const STATS_COMMUNITY_SUBSCRIBERS = '1.2k+';
-export const LAUNCH_DATE_ISO = '2026-10-10T00:00:00Z';
-
 /**
  * Normalized track metadata with signature flat color tokens and badges.
  * No generic gradients or SaaS blue-to-purple.
@@ -149,7 +145,7 @@ export const HIGHLIGHTS = [
     title: 'Exam Mode',
     desc: 'OS, DBMS, Networks, DSA',
     tracks: ['Operating Systems', 'Databases & Storage', 'Computer Networks', 'DSA'],
-    icon: '📝',
+    iconClass: 'fa-solid fa-pen-to-square',
     color: '#FF5722',
   },
   {
@@ -157,7 +153,7 @@ export const HIGHLIGHTS = [
     title: 'Interview Classics',
     desc: 'Distributed systems & System design',
     tracks: ['Distributed Systems', 'System Design'],
-    icon: '🎯',
+    iconClass: 'fa-solid fa-crosshairs',
     color: '#8B5CF6',
   },
   {
@@ -165,7 +161,7 @@ export const HIGHLIGHTS = [
     title: 'Weekend Puzzles',
     desc: 'Bit manipulation & brainteasers',
     tracks: ['Weekly Puzzle'],
-    icon: '🧩',
+    iconClass: 'fa-solid fa-puzzle-piece',
     color: '#EF4444',
   },
   {
@@ -173,7 +169,7 @@ export const HIGHLIGHTS = [
     title: 'Beginner Friendly',
     desc: 'Foundational mental models',
     tracks: ['Operating Systems', 'Developer Tools', 'DSA'],
-    icon: '🌱',
+    iconClass: 'fa-solid fa-seedling',
     color: '#10B981',
   },
 ];

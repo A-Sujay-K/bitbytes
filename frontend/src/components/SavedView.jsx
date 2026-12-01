@@ -13,7 +13,9 @@ export default function SavedView({
     return (
       <div className="saved-empty-container">
         <div className="saved-empty-card">
-          <span className="saved-empty-emoji">📑</span>
+          <span className="saved-empty-emoji">
+            <i className="fa-regular fa-bookmark" aria-hidden="true" />
+          </span>
           <h2 className="saved-empty-title">Nothing saved yet.</h2>
           <p className="saved-empty-body">
             Go bookmark something you'll pretend to revise later.

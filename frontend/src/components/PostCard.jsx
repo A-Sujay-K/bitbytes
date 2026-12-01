@@ -138,9 +138,13 @@ export default function PostCard({
           >
             <span
               className="post-avatar-inner"
-              style={{ backgroundColor: trackConfig.bgTint, color: trackConfig.color }}
+              style={{ backgroundColor: '#FFFDF9', color: trackConfig.color }}
             >
-              ⚡
+              <img
+                src={`${import.meta.env.BASE_URL}logo.png`}
+                alt="csbites"
+                className="post-avatar-img"
+              />
             </span>
           </div>
 
@@ -380,7 +384,8 @@ export default function PostCard({
                 style={{ backgroundColor: trackConfig.color }}
                 onClick={(e) => e.stopPropagation()}
               >
-                Discuss on Telegram ✈
+                <span>Discuss on Telegram</span>
+                <i className="fa-brands fa-telegram" aria-hidden="true" />
               </a>
 
               <button
@@ -435,7 +440,13 @@ export default function PostCard({
             onClick={() => onToggleSave(post.id)}
             aria-label={isSaved ? 'Unsave note' : 'Save note'}
           >
-            <span className="action-icon-glyph">{isSaved ? '🔖' : '📑'}</span>
+            <span className="action-icon-glyph">
+              {isSaved ? (
+                <i className="fa-solid fa-bookmark" aria-hidden="true" />
+              ) : (
+                <i className="fa-regular fa-bookmark" aria-hidden="true" />
+              )}
+            </span>
           </button>
 
           {/* Share Button */}
