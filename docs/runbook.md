@@ -7,16 +7,16 @@ This runbook documents operational procedures for diagnosing, recovering, and ma
 ## 1. Daily Workflow Architecture
 
 The publishing pipeline is driven by GitHub Actions:
-- **Twice-Daily Workflow (`.github/workflows/daily_btech_post.yml`)**:
-  - Scheduled at `03:00 UTC` and `15:00 UTC` (~8:30 AM & 8:30 PM IST).
+- **Scheduled Research & Publishing Workflow (`.github/workflows/daily_btech_post.yml`)**:
+  - Checks for new lessons at `03:00 UTC` and `15:00 UTC` (~8:30 AM & 8:30 PM IST); skips publishing if no fresh lesson passes grounding review.
   - Gathers live candidate stories across 3 tiers (Firecrawl/HN, RSS feeds, arXiv).
   - Grounds candidate lessons through LLM curation (Gemini / OpenAI fallback).
   - Enforces the strict grounding gate (quote verification, `ast.parse` syntax checks, token Jaccard title dedup, relevance >= 0.70).
   - Publishes to Telegram channel (`@csbites`), commits the markdown note to `automation/archive/`, regenerates `frontend/public/feed.json` and `frontend/public/rss.xml`, updates `status.json`, and transmits structured telemetry to the Cosmitude Bridge.
 - **Heartbeat Monitor (`.github/workflows/heartbeat.yml`)**:
   - Scheduled daily at `04:00 UTC`.
-  - Asserts that the latest post in `automation/history.json` is less than 36 hours old.
-  - Automatically files an issue labeled `bug`, `automated-alert` if pipeline publishing stalls.
+  - Asserts that the latest **fresh** publication in `automation/history.json` (excluding skipped runs and backup fallbacks) is less than 36 hours old.
+  - Automatically files an issue labeled `bug`, `automated-alert` (without opening duplicate alerts) if fresh publishing stalls.
 
 ---
 
@@ -41,7 +41,7 @@ If the workflow logs show all candidate leads were rejected:
 1. Navigate to repository **Actions** tab.
 2. Check the most recent `daily_btech_post.yml` run log for git push rebase collisions or API rate limit responses.
 3. Trigger a manual dispatch:
-   - Go to Actions -> Twice-Daily B.Tech Engineering Post Automation -> **Run workflow**.
+   - Go to Actions -> BitBytes Automated Research & Publishing Check -> **Run workflow**.
 
 ---
 

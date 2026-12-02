@@ -178,12 +178,17 @@ def generate_feed_json(base_dir: str = None) -> str:
         except Exception:
             pass
 
-    posts_list = []
-    # Process newest first
+    deduped_posts = []
+    id_aliases = {}
+    seen_lesson_keys = {}
+    # Process newest first and deduplicate BEFORE applying the 100-post limit
     reversed_history = list(reversed(history))
     seen_ids = set()
 
-    for h in reversed_history[:100]:
+    for h in reversed_history:
+        if h.get("skipped_reason"):
+            continue
+
         base_id = h.get("post_id") or h.get("id", "note")
         ts = str(h.get("timestamp", ""))
         ts_code = re.sub(r"[^\d]", "", ts)[:12]
@@ -194,7 +199,7 @@ def generate_feed_json(base_dir: str = None) -> str:
         else:
             unique_id = base_id
 
-        # Guarantee unique id across all feed items
+        # Guarantee unique id across all history items
         candidate_id = unique_id
         suffix = 1
         while candidate_id in seen_ids:
@@ -209,6 +214,18 @@ def generate_feed_json(base_dir: str = None) -> str:
         cb_item = content_bank.get(base_id, {})
 
         title = h.get("title") or parsed_md.get("title") or cb_item.get("title", "Untitled Note")
+        lesson_key = ("bank", base_id) if base_id.startswith("day_") else ("title", re.sub(r"\s+", " ", title.strip().lower()))
+
+        if lesson_key in seen_lesson_keys:
+            kept_id = seen_lesson_keys[lesson_key]
+            id_aliases[post_id] = kept_id
+            if base_id != kept_id and base_id not in id_aliases:
+                id_aliases[base_id] = kept_id
+            continue
+
+        seen_lesson_keys[lesson_key] = post_id
+        if base_id != post_id and base_id not in id_aliases:
+            id_aliases[base_id] = post_id
         track = h.get("track") or parsed_md.get("track") or cb_item.get("track", "Systems Engineering")
         subtitle = h.get("subtitle") or parsed_md.get("subtitle") or cb_item.get("subtitle", "")
         summary = h.get("summary") or parsed_md.get("summary") or cb_item.get("summary", "")
@@ -269,7 +286,7 @@ def generate_feed_json(base_dir: str = None) -> str:
         word_count = len(f"{summary} {' '.join(key_points)} {code_snippet}".split())
         read_minutes = max(1, round(word_count / 200))
 
-        posts_list.append({
+        deduped_posts.append({
             "id": post_id,
             "date": h.get("timestamp", datetime.now(timezone.utc).isoformat()),
             "track": track,
@@ -288,9 +305,11 @@ def generate_feed_json(base_dir: str = None) -> str:
             "read_minutes": read_minutes
         })
 
+    posts_list = deduped_posts[:100]
     feed_data = {
-        "total": len(history),
+        "total": len(deduped_posts),
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "id_aliases": id_aliases,
         "posts": posts_list
     }
 
@@ -327,7 +346,7 @@ def generate_rss_xml(posts: list, public_dir: str) -> str:
   <channel>
     <title>BitBytes — B.Tech Computer Science Micro-Lessons</title>
     <link>https://akshithaaballal.github.io/bitbytes/</link>
-    <description>Bite-sized CS mental models dropped twice daily. Zero fluff, pure engineering.</description>
+    <description>Bite-sized CS mental models grounded in primary engineering sources. Zero fluff, pure engineering.</description>
     <language>en-us</language>
     <atom:link href="https://akshithaaballal.github.io/bitbytes/rss.xml" rel="self" type="application/rss+xml" />
 {channel_items}

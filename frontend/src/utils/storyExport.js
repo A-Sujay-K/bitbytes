@@ -115,29 +115,30 @@ export async function exportSlideAsStory(post, slideIndex = 0) {
   ctx.font = '500 36px "Space Grotesk", sans-serif';
   wrapText(ctx, `"${hook}"`, cardX + 90, cardY + 630, cardW - 180, 48, 2);
 
-  // Core Concept Body
+  // Core Concept Body (full text, dynamic vertical layout without cut-off)
   ctx.fillStyle = '#B0ADA6';
-  ctx.font = '400 32px "IBM Plex Sans", sans-serif';
-  wrapText(ctx, coreText, cardX + 60, cardY + 840, cardW - 120, 46, 5);
+  ctx.font = '400 28px "IBM Plex Sans", sans-serif';
+  const bodyEndY = wrapText(ctx, coreText, cardX + 60, cardY + 820, cardW - 120, 40, 12);
 
   // Code or Complexity Snippet Preview
-  if (post.code_snippet) {
+  if (post.code_snippet && bodyEndY + 260 <= cardY + cardH - 30) {
+    const codeY = Math.max(cardY + 1100, bodyEndY + 30);
     const codeSnippet = post.code_snippet.split('\n').slice(0, 4).join('\n');
     ctx.fillStyle = '#161514';
-    ctx.fillRect(cardX + 60, cardY + 1120, cardW - 120, 230);
+    ctx.fillRect(cardX + 60, codeY, cardW - 120, 220);
     ctx.strokeStyle = '#363430';
     ctx.lineWidth = 2;
-    ctx.strokeRect(cardX + 60, cardY + 1120, cardW - 120, 230);
+    ctx.strokeRect(cardX + 60, codeY, cardW - 120, 220);
 
     ctx.fillStyle = track.color;
     ctx.font = '500 20px "JetBrains Mono", monospace';
-    ctx.fillText('// CODE SNIPPET', cardX + 90, cardY + 1160);
+    ctx.fillText('// CODE SNIPPET', cardX + 90, codeY + 40);
 
     ctx.fillStyle = '#CCFF00';
     ctx.font = '400 24px "JetBrains Mono", monospace';
     const lines = codeSnippet.split('\n');
     lines.forEach((line, idx) => {
-      ctx.fillText(line.slice(0, 52), cardX + 90, cardY + 1210 + idx * 36);
+      ctx.fillText(line.slice(0, 52), cardX + 90, codeY + 90 + idx * 36);
     });
   }
 
@@ -148,7 +149,7 @@ export async function exportSlideAsStory(post, slideIndex = 0) {
 
   ctx.fillStyle = '#807E78';
   ctx.font = '400 26px "IBM Plex Sans", sans-serif';
-  ctx.fillText('Bite-sized systems engineering notes dropped twice daily', 80, 1805);
+  ctx.fillText('Bite-sized CS & systems engineering mental models', 80, 1805);
 
   // Export blob and trigger download
   return new Promise((resolve) => {
@@ -171,7 +172,7 @@ export async function exportSlideAsStory(post, slideIndex = 0) {
 }
 
 function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
-  if (!text) return;
+  if (!text) return y;
   const words = text.split(' ');
   let line = '';
   let linesRendered = 0;
@@ -182,7 +183,7 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
     if (metrics.width > maxWidth && n > 0) {
       if (linesRendered >= maxLines - 1) {
         ctx.fillText(line.trim() + '...', x, y);
-        return;
+        return y + lineHeight;
       }
       ctx.fillText(line.trim(), x, y);
       line = words[n] + ' ';
@@ -192,7 +193,9 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
       line = testLine;
     }
   }
-  if (linesRendered < maxLines) {
+  if (linesRendered < maxLines && line.trim()) {
     ctx.fillText(line.trim(), x, y);
+    return y + lineHeight;
   }
+  return y;
 }

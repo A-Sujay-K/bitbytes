@@ -259,8 +259,7 @@ export default function StoryViewer({
             </div>
 
             <p className="story-summary-text">
-              {renderInlineMarkdown(coreText.slice(0, 220))}
-              {coreText.length > 220 ? '...' : ''}
+              {renderInlineMarkdown(coreText)}
             </p>
 
             {activePost.code_snippet && (

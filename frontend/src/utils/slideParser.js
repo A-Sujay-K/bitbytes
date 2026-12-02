@@ -121,15 +121,11 @@ export function buildPostSlides(post) {
     readMinutes: post.read_minutes || 1,
   });
 
-  // SLIDE 2: MENTAL MODEL / EXPLANATION
-  // Max ~35 words for punchy reading
-  const words = coreText.split(/\s+/);
-  const explanationChunk = words.slice(0, 42).join(' ') + (words.length > 42 ? '...' : '');
-
+  // SLIDE 2: MENTAL MODEL / EXPLANATION (full text, never truncated)
   slides.push({
     type: 'mental_model',
     heading: 'The Mental Model',
-    text: explanationChunk,
+    text: coreText,
     track: track,
     hasDiagram: true,
   });

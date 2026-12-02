@@ -503,3 +503,71 @@ def test_telegram_send_photo_failure_still_sends_message(tmp_path):
         assert res["photo_sent"] is False
         assert res["message_id"] == 202
         assert mock_post.call_count == 2
+
+
+def test_llm_curator_distinguishes_failure_kinds():
+    from crawlers.llm_curator import LLMCurator
+
+    c_nokey = LLMCurator(gemini_api_key="", openai_api_key="")
+    c_nokey.gemini_key = ""
+    c_nokey.openai_key = ""
+    assert c_nokey.curate_article("text") is None
+    assert c_nokey.last_failure_kind == "api_failure"
+
+    c_parse = LLMCurator(gemini_api_key="AIzaDummyKey12345678901234567890")
+    assert c_parse._parse_json("not valid json {{{") is None
+    assert c_parse.last_failure_kind == "parsing_failure"
+    assert "[REDACTED]" in c_parse._sanitize_error("error with AIzaDummyKey12345678901234567890")
+
+
+def test_save_pipeline_status_tracks_fresh_vs_skipped(tmp_path):
+    import json
+    from main import save_pipeline_status
+
+    save_pipeline_status(str(tmp_path), outcome="published", post={"id": "radar_1", "title": "T1", "track": "OS"}, engine="radar")
+    s1 = json.loads((tmp_path / "status.json").read_text(encoding="utf-8"))
+    assert s1["last_fresh_publication"] is not None
+    assert s1["consecutive_non_fresh_runs"] == 0
+    fresh_ts = s1["last_fresh_publication"]
+
+    save_pipeline_status(str(tmp_path), outcome="skipped", engine="radar", skip_reason="No fresh lesson")
+    s2 = json.loads((tmp_path / "status.json").read_text(encoding="utf-8"))
+    assert s2["last_fresh_publication"] == fresh_ts
+    assert s2["consecutive_non_fresh_runs"] == 1
+
+    save_pipeline_status(str(tmp_path), outcome="fallback_published", post={"id": "day_01", "title": "B", "track": "DSA"}, engine="content_bank_manual")
+    s3 = json.loads((tmp_path / "status.json").read_text(encoding="utf-8"))
+    assert s3["last_fresh_publication"] == fresh_ts
+    assert s3["consecutive_non_fresh_runs"] == 2
+
+
+def test_feed_generator_deduplicates_before_limit(tmp_path):
+    import json
+    from feed_generator import generate_feed_json
+
+    proj = tmp_path / "proj"
+    auto_dir = proj / "automation"
+    auto_dir.mkdir(parents=True)
+    (auto_dir / "archive").mkdir()
+    (auto_dir / "content_bank").mkdir()
+
+    history = [
+        {"id": "day_01", "timestamp": "2026-11-20T10:00:00Z", "title": "Two Pointers", "track": "DSA"},
+        {"id": "radar_a", "timestamp": "2026-11-21T10:00:00Z", "title": "Raft Consensus", "track": "Distributed Systems"},
+        {"id": "radar_b", "timestamp": "2026-11-22T10:00:00Z", "title": "Raft Consensus", "track": "Distributed Systems"},
+        {"id": "day_01", "timestamp": "2026-11-23T10:00:00Z", "title": "Two Pointers", "track": "DSA"},
+        {"id": None, "timestamp": "2026-11-24T10:00:00Z", "skipped_reason": "No fresh lesson"},
+    ]
+    (auto_dir / "history.json").write_text(json.dumps(history), encoding="utf-8")
+
+    feed_path = generate_feed_json(str(auto_dir))
+    feed = json.loads(open(feed_path, encoding="utf-8").read())
+    assert feed["total"] == 2
+    assert len(feed["posts"]) == 2
+    assert feed["posts"][0]["id"] == "day_01_202611231000"
+    assert feed["posts"][1]["id"] == "radar_b"
+    assert feed["id_aliases"]["day_01_202611201000"] == "day_01_202611231000"
+    assert feed["id_aliases"]["day_01"] == "day_01_202611231000"
+    assert feed["id_aliases"]["radar_a"] == "radar_b"
+
+

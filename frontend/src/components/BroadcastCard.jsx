@@ -120,7 +120,7 @@ export default function BroadcastCard({ onBroadcastComplete }) {
       <div className="broadcast-header">
         <div>
           <h2>Broadcast Dispatch Pipeline</h2>
-          <small>Automated B.Tech CS Bites Delivery Pipeline (Twice Daily: 03:00 & 15:00 UTC)</small>
+          <small>Automated B.Tech CS Bites Delivery Pipeline (Scheduled Checks: 03:00 & 15:00 UTC)</small>
         </div>
         <a
           href={TELEGRAM_URL}

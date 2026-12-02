@@ -1335,6 +1335,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   line-height: 1.6;
   color: var(--text-primary);
   margin-bottom: 16px;
+  max-height: 220px;
+  overflow-y: auto;
+  touch-action: pan-y;
 }
 
 .slide-bold {
@@ -1978,6 +1981,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   font-size: 15px;
   line-height: 1.6;
   color: var(--text-secondary);
+  max-height: 240px;
+  overflow-y: auto;
+  touch-action: pan-y;
 }
 
 .story-mini-code {

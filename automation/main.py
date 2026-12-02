@@ -80,9 +80,26 @@ def save_pipeline_status(
 ):
     """Publishes a compact status.json for frontend status monitors."""
     now_iso = datetime.now(timezone.utc).isoformat()
+    is_fresh = outcome == "published"
+    auto_status_path = os.path.join(base_dir, "status.json")
+
+    prev = {}
+    if os.path.exists(auto_status_path):
+        try:
+            with open(auto_status_path, "r", encoding="utf-8") as f:
+                prev = json.load(f) or {}
+        except Exception:
+            prev = {}
+
+    last_fresh = now_iso if is_fresh else prev.get("last_fresh_publication")
+    last_success = now_iso if outcome in ("published", "fallback_published") else prev.get("last_success")
+    consecutive_non_fresh = 0 if is_fresh else int(prev.get("consecutive_non_fresh_runs", 0)) + 1
+
     status_data = {
         "last_run": now_iso,
-        "last_success": now_iso if outcome in ("published", "fallback_published") else None,
+        "last_fresh_publication": last_fresh,
+        "last_success": last_success,
+        "consecutive_non_fresh_runs": consecutive_non_fresh,
         "last_post_id": post.get("id") if post else None,
         "last_post_title": post.get("title") if post else None,
         "last_post_track": post.get("track") if post else None,
@@ -91,15 +108,6 @@ def save_pipeline_status(
         "last_error": error_msg,
         "last_skip_reason": skip_reason
     }
-
-    auto_status_path = os.path.join(base_dir, "status.json")
-    if os.path.exists(auto_status_path) and not status_data["last_success"]:
-        try:
-            with open(auto_status_path, "r", encoding="utf-8") as f:
-                prev = json.load(f)
-                status_data["last_success"] = prev.get("last_success")
-        except Exception:
-            pass
 
     targets = [
         auto_status_path,
@@ -281,17 +289,13 @@ def run_pipeline(
             fallback_reason = None
             engine_used = post.get("engine", "radar")
         else:
-            # ONLY when all tiers are exhausted
-            fallback_used = True
+            # Skip publishing instead of repeating an old content-bank lesson
+            fallback_used = False
             fallback_reason = tier_or_reason
-            print(f"ℹ️ Autonomous Radar notice: {tier_or_reason}")
-            print("Falling back to Evergreen rotation bank (last resort)...")
-            post = pick_next_post(posts, history) if posts else None
-            if post:
-                post = dict(post)
-                post["day"] = current_day
-                post["fallback_used"] = True
-                engine_used = "content_bank_fallback"
+            skipped_reason = tier_or_reason or "No qualified new lesson found across all research tiers."
+            engine_used = "radar"
+            print(f"ℹ️ Autonomous Radar notice: {skipped_reason}")
+            print("Skipping publication (will retry on next scheduled check).")
 
     # E. Fallback if radar crawler is completely disabled or unavailable
     else:

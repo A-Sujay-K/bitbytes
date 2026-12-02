@@ -475,26 +475,40 @@ def attempt_candidates_in_tier(tier_label: str, candidates: list, crawler, curat
             continue
 
         if not post:
-            print("   ⚠️ LLM returned empty lesson or rejected.")
+            kind = getattr(curator, "last_failure_kind", None) or "api_failure"
+            detail = getattr(curator, "last_failure_detail", None) or "empty response"
+            print(f"   ⚠️ {kind}: {detail}")
             attempts.append({
                 "url": target_url,
                 "domain": target_domain,
                 "engine": scrape_engine,
                 "chars": clean_len,
-                "reject_reason": "llm_error: rejected or empty output"
+                "reject_reason": f"{kind}: {detail}"
+            })
+            continue
+
+        if isinstance(post, dict) and post.get("reject"):
+            deliberate_reason = post.get("reject_reason") or "Not teachable CS/AI concept"
+            print(f"   ⚠️ deliberate_rejection: {deliberate_reason}")
+            attempts.append({
+                "url": target_url,
+                "domain": target_domain,
+                "engine": scrape_engine,
+                "chars": clean_len,
+                "reject_reason": f"deliberate_rejection: {deliberate_reason}"
             })
             continue
 
         # 3. Grounding Gate
         is_valid, reason = validate_grounding(post, markdown_content, past_titles)
         if not is_valid:
-            print(f"   ⚠️ Grounding gate rejected: {reason}")
+            print(f"   ⚠️ grounding_failure: {reason}")
             attempts.append({
                 "url": target_url,
                 "domain": target_domain,
                 "engine": scrape_engine,
                 "chars": clean_len,
-                "reject_reason": f"grounding_rejected: {reason}"
+                "reject_reason": f"grounding_failure: {reason}"
             })
             continue
 

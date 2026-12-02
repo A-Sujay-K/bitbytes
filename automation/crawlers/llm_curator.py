@@ -50,12 +50,28 @@ class LLMCurator:
         self.openai_key = openai_api_key or os.getenv("OPENAI_API_KEY", "").strip()
         self.gemini_model = os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest").strip()
         self.gemini_fallback = os.getenv("GEMINI_MODEL_FALLBACK", "gemini-3-flash-preview").strip()
+        self.last_failure_kind = None
+        self.last_failure_detail = None
+
+    def _sanitize_error(self, msg: str) -> str:
+        s = str(msg or "")
+        s = re.sub(r"AIza[0-9A-Za-z\-_]{20,}", "[REDACTED]", s)
+        s = re.sub(r"sk-[0-9A-Za-z\-_]{20,}", "[REDACTED]", s)
+        return s[:200]
 
     def curate_article(self, article_text: str, source_title: str = "", source_url: str = "", past_topics: list = None) -> dict:
         """
         Transforms article text into a BitBytes concept lesson grounded in the source article.
         Returns parsed lesson dictionary or None if not grounded / rejected.
         """
+        self.last_failure_kind = None
+        self.last_failure_detail = None
+
+        if not self.gemini_key and not self.openai_key:
+            self.last_failure_kind = "api_failure"
+            self.last_failure_detail = "No LLM API key configured (GEMINI_API_KEY/OPENAI_API_KEY)"
+            logger.warning(self.last_failure_detail)
+            return None
         past_topics_str = ", ".join(f"'{t}'" for t in (past_topics or [])[-30:])
 
         user_prompt = f"""SOURCE TITLE: {source_title}
@@ -137,15 +153,22 @@ TASK:
                         parsed = self._parse_json(response.text)
                         if parsed:
                             return parsed
+                    else:
+                        self.last_failure_kind = "api_failure"
+                        self.last_failure_detail = f"Gemini SDK ({model_name}) returned empty response"
                 except Exception as sdk_err:
-                    err_str = str(sdk_err)
+                    err_str = self._sanitize_error(sdk_err)
+                    self.last_failure_kind = "api_failure"
+                    self.last_failure_detail = f"Gemini SDK ({model_name}): {err_str}"
                     logger.warning(f"Gemini SDK error (provider: Google, model: {model_name}): {err_str}")
                     if ("429" in err_str or "500" in err_str or "503" in err_str) and attempt == 0:
                         time.sleep(2)
                         continue
                     break
         except Exception as init_err:
-            logger.warning(f"Gemini SDK initialization note (model: {model_name}): {init_err}")
+            self.last_failure_kind = "api_failure"
+            self.last_failure_detail = f"Gemini SDK init ({model_name}): {self._sanitize_error(init_err)}"
+            logger.warning(f"Gemini SDK initialization note (model: {model_name}): {self._sanitize_error(init_err)}")
 
         return None
 
@@ -177,14 +200,20 @@ TASK:
                         if parsed:
                             return parsed
                 elif res.status_code in (429, 500, 502, 503, 504) and attempt == 0:
+                    self.last_failure_kind = "api_failure"
+                    self.last_failure_detail = f"Gemini REST HTTP {res.status_code} ({model_id})"
                     logger.warning(f"Gemini REST transient status {res.status_code} (provider: Google, model: {model_id}), retrying...")
                     time.sleep(2)
                     continue
                 else:
-                    logger.warning(f"Gemini REST error HTTP {res.status_code} (provider: Google, model: {model_id}): {res.text[:200]}")
+                    self.last_failure_kind = "api_failure"
+                    self.last_failure_detail = f"Gemini REST HTTP {res.status_code} ({model_id}): {self._sanitize_error(res.text)}"
+                    logger.warning(f"Gemini REST error HTTP {res.status_code} (provider: Google, model: {model_id}): {self._sanitize_error(res.text)}")
                     break
             except Exception as exc:
-                logger.warning(f"Gemini REST exception (provider: Google, model: {model_id}): {exc}")
+                self.last_failure_kind = "api_failure"
+                self.last_failure_detail = f"Gemini REST exception ({model_id}): {self._sanitize_error(exc)}"
+                logger.warning(f"Gemini REST exception (provider: Google, model: {model_id}): {self._sanitize_error(exc)}")
                 if attempt == 0:
                     time.sleep(2)
                     continue
@@ -233,6 +262,8 @@ TASK:
 
     def _parse_json(self, raw_text: str) -> dict:
         if not raw_text:
+            self.last_failure_kind = "parsing_failure"
+            self.last_failure_detail = "Empty text from LLM"
             return None
         try:
             cleaned = raw_text.strip()
@@ -242,5 +273,7 @@ TASK:
             parsed = json.loads(cleaned)
             return parsed
         except Exception as exc:
+            self.last_failure_kind = "parsing_failure"
+            self.last_failure_detail = f"JSON parse error: {self._sanitize_error(exc)}"
             logger.warning(f"Failed to parse LLM JSON response: {exc}")
             return None

@@ -1,7 +1,7 @@
 # BitBytes
 
 > Bite-sized computer science and distributed systems notes for B.Tech CS & AI students.
-> Dispatched twice daily (03:00 & 15:00 UTC / 8:30 AM & 8:30 PM IST) across Telegram, Git archive, and static web feed.
+> Checks for new engineering topics twice daily (03:00 & 15:00 UTC / 8:30 AM & 8:30 PM IST) and publishes when a grounded lesson passes review.
 
 BitBytes reimagines technical learning for Gen Z students: bite-sized systems engineering notes formatted as a swipeable, social-style conceptual feed. Each note covers real production mechanisms—from kernel protection rings to linear attention in transformers—distilled into 3–5 bite-sized slides with code snippets, diagrams, and primary source provenance.
 
@@ -96,7 +96,7 @@ sequenceDiagram
 ## System Architecture
 
 1. **Automation Pipeline (`automation/`)**:
-   - **Cadence:** Dispatched twice daily (03:00 and 15:00 UTC) via GitHub Actions (`.github/workflows/daily_btech_post.yml`).
+   - **Cadence:** Scheduled checks twice daily (03:00 and 15:00 UTC) via GitHub Actions (`.github/workflows/daily_btech_post.yml`); publishes only when a fresh lesson passes grounding review.
    - **Discovery:** Firecrawl Search and Hacker News (Algolia single-request front page) in Tier 1, followed by trusted engineering RSS/Atom feeds in Tier 2, and arXiv in Tier 3.
    - **Source Filter:** Whitelisted engineering publications in `automation/sources.json` matched via word-boundary regex and domain matching (`host == d or host.endswith("." + d)`).
    - **Honest Mention Clustering:** Clusters candidate stories by normalized token Jaccard similarity ($\ge 0.5$). `source_count` measures distinct registrable domains over the trailing 7 days. Topics graduate to publication only after independent cross-domain validation.

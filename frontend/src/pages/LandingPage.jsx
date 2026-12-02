@@ -36,6 +36,7 @@ export default function LandingPage({
   onDeleteAccount,
 }) {
   const [feedPosts, setFeedPosts] = useState([]);
+  const [idAliases, setIdAliases] = useState({});
   const [feedLoading, setFeedLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('feed');
   const [visibleCount, setVisibleCount] = useState(INITIAL_PAGE_SIZE);
@@ -81,6 +82,7 @@ export default function LandingPage({
       .then((data) => {
         if (data && Array.isArray(data.posts)) {
           setFeedPosts(data.posts);
+          setIdAliases(data.id_aliases && typeof data.id_aliases === 'object' ? data.id_aliases : {});
         }
       })
       .catch((err) => {
@@ -147,6 +149,12 @@ export default function LandingPage({
     return () => observer.disconnect();
   }, [activeTab, feedPosts.length]);
 
+  // Canonicalize legacy post IDs so old likes, saves, reads, and deep links survive deduplication
+  const resolveId = (id) => (id && idAliases[id]) ? idAliases[id] : id;
+  const canonicalLikedSet = useMemo(() => new Set(Array.from(likedSet).map(resolveId)), [likedSet, idAliases]);
+  const canonicalSavedSet = useMemo(() => new Set(Array.from(savedSet).map(resolveId)), [savedSet, idAliases]);
+  const canonicalReadSet = useMemo(() => new Set(Array.from(readSet).map(resolveId)), [readSet, idAliases]);
+
   // Compute track metadata for Story avatars with unread counts
   const tracksMetadata = useMemo(() => {
     const keys = Object.keys(TRACK_CONFIG);
@@ -156,7 +164,7 @@ export default function LandingPage({
         (p) => normalizeTrack(p.track) === trackName
       );
       const totalBites = postsInTrack.length;
-      const unreadCount = postsInTrack.filter((p) => !readSet.has(p.id)).length;
+      const unreadCount = postsInTrack.filter((p) => !canonicalReadSet.has(p.id)).length;
 
       return {
         trackName,
@@ -166,22 +174,23 @@ export default function LandingPage({
         posts: postsInTrack,
       };
     });
-  }, [feedPosts, readSet]);
+  }, [feedPosts, canonicalReadSet]);
 
-  // Find active modal post
+  // Find active modal post (resolving legacy IDs via id_aliases)
   const modalPost = useMemo(() => {
     if (!activePostId || feedPosts.length === 0) return null;
+    const targetId = resolveId(activePostId);
     return (
       feedPosts.find(
-        (p) => p.id === activePostId || p.id.startsWith(`${activePostId}_`)
+        (p) => p.id === targetId || p.id === activePostId || p.id.startsWith(`${targetId}_`) || p.id.startsWith(`${activePostId}_`)
       ) || null
     );
-  }, [activePostId, feedPosts]);
+  }, [activePostId, feedPosts, idAliases]);
 
   // Saved posts list
   const savedPosts = useMemo(() => {
-    return feedPosts.filter((p) => savedSet.has(p.id));
-  }, [feedPosts, savedSet]);
+    return feedPosts.filter((p) => canonicalSavedSet.has(p.id));
+  }, [feedPosts, canonicalSavedSet]);
 
   // Handlers for likes and saves
   function handleToggleLike(postId) {
@@ -216,7 +225,7 @@ export default function LandingPage({
 
   // Surprise Me: Jump to a random unread bite
   function handleSurpriseMe() {
-    const unread = feedPosts.filter((p) => !readSet.has(p.id));
+    const unread = feedPosts.filter((p) => !canonicalReadSet.has(p.id));
     const pool = unread.length > 0 ? unread : feedPosts;
     if (pool.length === 0) return;
     const randomPick = pool[Math.floor(Math.random() * pool.length)];
@@ -304,8 +313,8 @@ export default function LandingPage({
                     <PostCard
                       key={post.id}
                       post={post}
-                      isLiked={likedSet.has(post.id)}
-                      isSaved={savedSet.has(post.id)}
+                      isLiked={canonicalLikedSet.has(post.id)}
+                      isSaved={canonicalSavedSet.has(post.id)}
                       isNew={idx < 3}
                       onToggleLike={handleToggleLike}
                       onToggleSave={handleToggleSave}
@@ -322,7 +331,7 @@ export default function LandingPage({
                       <h4>You're all caught up!</h4>
                       <p>
                         You've scrolled through all {feedPosts.length} production notes.
-                        New bites drop at 8:30 AM & 8:30 PM IST.
+                        New bites are published when a researched lesson passes grounding review.
                       </p>
                     </div>
                   )}
@@ -335,8 +344,8 @@ export default function LandingPage({
           {activeTab === 'explore' && (
             <ExploreGrid
               posts={feedPosts}
-              likedSet={likedSet}
-              readSet={readSet}
+              likedSet={canonicalLikedSet}
+              readSet={canonicalReadSet}
               searchInputRef={searchInputRef}
               onSelectPost={(id) => {
                 setActivePostId(id);
@@ -349,8 +358,8 @@ export default function LandingPage({
           {activeTab === 'saved' && (
             <SavedView
               savedPosts={savedPosts}
-              likedSet={likedSet}
-              savedSet={savedSet}
+              likedSet={canonicalLikedSet}
+              savedSet={canonicalSavedSet}
               onToggleLike={handleToggleLike}
               onToggleSave={handleToggleSave}
               onGoToFeed={() => setActiveTab('feed')}
@@ -362,9 +371,9 @@ export default function LandingPage({
             <ProfileView
               totalBites={feedPosts.length}
               streakData={streakData}
-              readCount={readSet.size}
+              readCount={canonicalReadSet.size}
               savedCount={savedPosts.length}
-              likedCount={likedSet.size}
+              likedCount={canonicalLikedSet.size}
               currentTheme={currentTheme}
               currentUser={currentUser}
               onOpenAuth={onOpenAuth}
@@ -386,7 +395,7 @@ export default function LandingPage({
         <DesktopRightSidebar
           streakData={streakData}
           totalBites={feedPosts.length}
-          readCount={readSet.size}
+          readCount={canonicalReadSet.size}
           onSurpriseMe={handleSurpriseMe}
         />
       </div>
@@ -415,8 +424,8 @@ export default function LandingPage({
       {modalPost && (
         <PostDetailModal
           post={modalPost}
-          isLiked={likedSet.has(modalPost.id)}
-          isSaved={savedSet.has(modalPost.id)}
+          isLiked={canonicalLikedSet.has(modalPost.id)}
+          isSaved={canonicalSavedSet.has(modalPost.id)}
           onClose={handleCloseModal}
           onToggleLike={handleToggleLike}
           onToggleSave={handleToggleSave}

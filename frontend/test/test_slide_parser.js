@@ -104,6 +104,11 @@ console.log('Testing slideParser.js utilities...');
   assert.strictEqual(s2.source.url, 'https://redis.io/docs/latest/develop/reference/eviction/');
   assert.strictEqual(s2.source.domain, 'redis.io');
 
+  const longSummary = Array.from({ length: 60 }, (_, i) => `word${i + 1}`).join(' ');
+  const longSlides = buildPostSlides({ ...samplePost, summary: longSummary });
+  const mentalSlide = longSlides.find(s => s.type === 'mental_model');
+  assert.ok(mentalSlide.text.includes('word60'), 'Full explanation text should not be truncated at 42 words');
+
   console.log('✅ buildPostSlides passed');
 }
 

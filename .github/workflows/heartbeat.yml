@@ -24,12 +24,12 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Verify Recent History Entry (< 36 Hours)
+      - name: Verify Recent Fresh Publication (< 36 Hours)
         id: verify_heartbeat
         run: |
           python -c "
           import json, os, sys
-          from datetime import datetime, timezone, timedelta
+          from datetime import datetime, timezone
 
           history_path = 'automation/history.json'
           if not os.path.exists(history_path):
@@ -43,12 +43,17 @@ jobs:
               print('[ERROR] history.json is empty.')
               sys.exit(1)
 
-          last_entry = history[-1]
-          ts_str = last_entry.get('timestamp', '')
-          if not ts_str:
-              print('[ERROR] Last history entry lacks timestamp.')
+          # Only count fresh publications (not skipped runs and not content-bank fallbacks)
+          fresh_entries = [
+              e for e in history
+              if not e.get('skipped_reason') and not e.get('fallback_used') and e.get('timestamp')
+          ]
+          if not fresh_entries:
+              print('[FAIL] No fresh publication found in history.json.')
               sys.exit(1)
 
+          last_fresh = fresh_entries[-1]
+          ts_str = last_fresh.get('timestamp', '')
           if ts_str.endswith('Z'):
               ts_str = ts_str[:-1] + '+00:00'
           last_dt = datetime.fromisoformat(ts_str)
@@ -58,16 +63,15 @@ jobs:
           now = datetime.now(timezone.utc)
           age_hours = (now - last_dt).total_seconds() / 3600.0
 
-          print(f'Last entry ID: {last_entry.get(\"id\") or last_entry.get(\"post_id\")}')
-          print(f'Last published at: {last_dt.isoformat()}')
+          print(f'Last fresh entry ID: {last_fresh.get(\"id\") or last_fresh.get(\"post_id\")}')
+          print(f'Last fresh published at: {last_dt.isoformat()}')
           print(f'Age: {age_hours:.1f} hours')
 
-          # Fail if newest entry is older than 36 hours
           if age_hours > 36.0:
-              print(f'[FAIL] Heartbeat failed: Last post is {age_hours:.1f}h old (> 36h threshold).')
+              print(f'[FAIL] Heartbeat failed: Last fresh publication is {age_hours:.1f}h old (> 36h threshold).')
               sys.exit(1)
 
-          print('[OK] Heartbeat passed: Pipeline active within 36 hours.')
+          print('[OK] Heartbeat passed: Fresh publication within 36 hours.')
           "
 
       - name: Create Alert Issue on Heartbeat Failure
@@ -75,16 +79,28 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            const title = '🚨 Heartbeat Alert: Automation Pipeline Stalled (> 36h since last post)';
+            const existing = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'automated-alert',
+              per_page: 10
+            });
+            if (existing.data.length > 0) {
+              console.log('An open automated-alert issue already exists; skipping duplicate heartbeat alert.');
+              return;
+            }
+
+            const title = '🚨 Heartbeat Alert: No Fresh Publication in > 36 Hours';
             const body = `### Automation Heartbeat Alert
-            
-            The automated heartbeat check detected that no new post has been published in \`automation/history.json\` for over **36 hours**.
-            
+
+            The automated heartbeat check detected that no fresh lesson (excluding backup fallbacks and skipped runs) has been published in \`automation/history.json\` for over **36 hours**.
+
             - **Workflow Run:** https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}
-            - **Target Schedule:** Twice daily (03:00 and 15:00 UTC)
-            
+            - **Scheduled Checks:** 03:00 and 15:00 UTC
+
             Please inspect the latest workflow logs in GitHub Actions and refer to \`docs/runbook.md\` for recovery steps.`;
-            
+
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
