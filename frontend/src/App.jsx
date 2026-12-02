@@ -6,6 +6,17 @@ import OperatorLogin from './components/OperatorLogin.jsx';
 import ReaderAuthModal from './components/ReaderAuthModal.jsx';
 import { isOperatorAuthenticated, clearOperatorAuth } from './services/api.js';
 import { getMe, logout as readerLogout, deleteAccount as readerDeleteAccount } from './services/readerAuth.js';
+import {
+  clearReaderAccountData,
+  getStorageOwner,
+} from './utils/storage.js';
+import {
+  initialSyncOnLogin,
+  setActiveSyncUser,
+  hasPendingSyncEvents,
+  flushBeforeLogout,
+  getSyncEpoch,
+} from './utils/progressSync.js';
 
 export default function App() {
   const [currentView, setCurrentView] = useState('landing');
@@ -14,21 +25,24 @@ export default function App() {
   const [showReaderAuth, setShowReaderAuth] = useState(false);
   const searchInputRef = useRef(null);
 
-  // Check reader session on initial page load
+  // Check reader session on initial page load (guests can read immediately)
   useEffect(() => {
     let mounted = true;
+    const epochAtStart = getSyncEpoch();
     getMe()
-      .then((res) => {
-        if (mounted && res && res.user) {
+      .then(async (res) => {
+        if (!mounted || epochAtStart !== getSyncEpoch()) return;
+        if (res && res.user) {
           setCurrentUser(res.user);
           setShowReaderAuth(false);
+          await initialSyncOnLogin(res.user.id);
         }
       })
       .catch(() => {
-        // Not authenticated: prompt reader auth modal
-        if (mounted) {
+        // Guest mode or temporary API error: never force-open modal and never wipe local data
+        if (mounted && epochAtStart === getSyncEpoch()) {
+          setActiveSyncUser(null);
           setCurrentUser(null);
-          setShowReaderAuth(true);
         }
       })
       .finally(() => {
@@ -129,19 +143,35 @@ export default function App() {
   }
 
   async function handleReaderLogout() {
+    if (hasPendingSyncEvents()) {
+      const synced = await flushBeforeLogout();
+      if (!synced) {
+        const proceed = window.confirm(
+          'You have unsynced reading changes that could not be uploaded. If you log out now, those changes will be lost. Log out anyway?'
+        );
+        if (!proceed) return;
+      }
+    }
+
     try {
       await readerLogout();
     } catch {}
+
+    setActiveSyncUser(null);
+    clearReaderAccountData();
     setCurrentUser(null);
-    setShowReaderAuth(true);
+    setShowReaderAuth(false);
+    window.dispatchEvent(new CustomEvent('bitbytes:progress-synced'));
   }
 
   async function handleReaderDeleteAccount() {
-    try {
-      await readerDeleteAccount();
-    } catch {}
+    // Let errors propagate so ProfileView displays the error and keeps the user signed in
+    await readerDeleteAccount();
+    setActiveSyncUser(null);
+    clearReaderAccountData();
     setCurrentUser(null);
-    setShowReaderAuth(true);
+    setShowReaderAuth(false);
+    window.dispatchEvent(new CustomEvent('bitbytes:progress-synced'));
   }
 
   function handleFocusSearch() {
@@ -169,6 +199,7 @@ export default function App() {
             searchInputRef={searchInputRef}
             onGoToOperator={handleGoToOperator}
             currentUser={currentUser}
+            onOpenAuth={() => setShowReaderAuth(true)}
             onLogout={handleReaderLogout}
             onDeleteAccount={handleReaderDeleteAccount}
           />
@@ -178,7 +209,7 @@ export default function App() {
                 setCurrentUser(user);
                 setShowReaderAuth(false);
               }}
-              onGoToOperator={handleGoToOperator}
+              onClose={() => setShowReaderAuth(false)}
             />
           )}
         </>

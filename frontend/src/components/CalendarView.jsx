@@ -1,18 +1,35 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { getProgress } from '../services/readerAuth.js';
+import { getGuestActivityByDate, getReadPostIds, getUserTimeZone } from '../utils/storage.js';
 import { getTrackConfig } from '../constants.js';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-export default function CalendarView({ allPosts = [], onSelectPost }) {
-  const [loading, setLoading] = useState(true);
+export default function CalendarView({ allPosts = [], onSelectPost, currentUser = null, streakData = { count: 0 } }) {
+  const [loading, setLoading] = useState(Boolean(currentUser));
   const [progressData, setProgressData] = useState(null);
   const [currentMonthDate, setCurrentMonthDate] = useState(() => new Date());
   const [selectedDateStr, setSelectedDateStr] = useState(null);
   const gridRef = useRef(null);
 
   useEffect(() => {
+    if (!currentUser) {
+      // Guest mode: read strictly from local storage with zero network requests
+      const activityByDate = getGuestActivityByDate();
+      const readPostIds = Array.from(getReadPostIds());
+      setProgressData({
+        activityByDate,
+        readPostIds,
+        currentStreak: streakData?.count ?? 0,
+        longestStreak: streakData?.count ?? 0,
+        preferences: { timezone: getUserTimeZone() },
+      });
+      setLoading(false);
+      return;
+    }
+
     let mounted = true;
+    setLoading(true);
     getProgress()
       .then((res) => {
         if (mounted && res && res.progress) {
@@ -24,7 +41,7 @@ export default function CalendarView({ allPosts = [], onSelectPost }) {
         if (mounted) setLoading(false);
       });
     return () => { mounted = false; };
-  }, []);
+  }, [currentUser, streakData?.count]);
 
   const tz = progressData?.preferences?.timezone || 'Asia/Kolkata';
   const activityByDate = progressData?.activityByDate || {};

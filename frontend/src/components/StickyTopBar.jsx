@@ -5,6 +5,8 @@ export default function StickyTopBar({
   onLogoClick,
   currentTheme = 'light',
   onToggleTheme,
+  currentUser = null,
+  onOpenAuth,
 }) {
   return (
     <header className="mobile-sticky-topbar">
@@ -34,6 +36,16 @@ export default function StickyTopBar({
           >
             <i className={currentTheme === 'light' ? 'fa-regular fa-moon' : 'fa-regular fa-sun'} aria-hidden="true"></i>
           </button>
+
+          {!currentUser && onOpenAuth && (
+            <button
+              type="button"
+              className="topbar-follow-btn"
+              onClick={onOpenAuth}
+            >
+              Sign in to sync
+            </button>
+          )}
 
           <a
             href={TELEGRAM_URL}

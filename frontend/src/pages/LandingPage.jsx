@@ -31,6 +31,7 @@ export default function LandingPage({
   searchInputRef,
   onGoToOperator,
   currentUser = null,
+  onOpenAuth,
   onLogout,
   onDeleteAccount,
 }) {
@@ -104,15 +105,27 @@ export default function LandingPage({
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  // Sync post-read events across tabs
+  // Sync post-read events and server/logout storage updates reactively without reload
   useEffect(() => {
     function handlePostRead(e) {
       if (e.detail?.postId) {
         setReadSet(new Set(getReadPostIds()));
+        setStreakData(getStreakData());
       }
     }
+    function handleProgressSynced() {
+      setLikedSet(new Set(getLikedPostIds()));
+      setSavedSet(new Set(getSavedPostIds()));
+      setReadSet(new Set(getReadPostIds()));
+      setStreakData(getStreakData());
+      setCurrentTheme(getStoredTheme());
+    }
     window.addEventListener('bitbytes:post-read', handlePostRead);
-    return () => window.removeEventListener('bitbytes:post-read', handlePostRead);
+    window.addEventListener('bitbytes:progress-synced', handleProgressSynced);
+    return () => {
+      window.removeEventListener('bitbytes:post-read', handlePostRead);
+      window.removeEventListener('bitbytes:progress-synced', handleProgressSynced);
+    };
   }, []);
 
   // Infinite scroll intersection observer for vertical feed
@@ -230,6 +243,8 @@ export default function LandingPage({
       <StickyTopBar
         currentTheme={currentTheme}
         onToggleTheme={handleToggleTheme}
+        currentUser={currentUser}
+        onOpenAuth={onOpenAuth}
         onLogoClick={() => {
           setActiveTab('feed');
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -248,6 +263,8 @@ export default function LandingPage({
           savedCount={savedPosts.length}
           currentTheme={currentTheme}
           onToggleTheme={handleToggleTheme}
+          currentUser={currentUser}
+          onOpenAuth={onOpenAuth}
           onGoToOperator={onGoToOperator}
         />
 
@@ -350,6 +367,7 @@ export default function LandingPage({
               likedCount={likedSet.size}
               currentTheme={currentTheme}
               currentUser={currentUser}
+              onOpenAuth={onOpenAuth}
               allPosts={feedPosts}
               onToggleTheme={handleToggleTheme}
               onSurpriseMe={handleSurpriseMe}

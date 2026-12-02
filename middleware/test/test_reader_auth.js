@@ -14,7 +14,7 @@ import {
   deleteUserAccount,
   exportUserData,
 } from '../src/services/readerAuthService.js';
-import { recordEvents, getUserProgress, updateUserPreferences } from '../src/services/readerProgressService.js';
+import { recordEvents, getUserProgress, updateUserPreferences, calculateStreaks } from '../src/services/readerProgressService.js';
 
 console.log('Running Reader Auth & Progress Test Suite...');
 
@@ -84,6 +84,14 @@ if (existingAlice) {
   const rotAfterRevoke = rotateSession(rot1.newRawToken);
   assert.ok(rotAfterRevoke && rotAfterRevoke.reuseDetected, 'Entire family revoked on reuse');
 
+  // Non-remembered session must preserve rememberMe: false and 1-day TTL across rotation
+  const shortSession = createSession(user.id, false);
+  assert.strictEqual(shortSession.rememberMe, false);
+  const shortRot = rotateSession(shortSession.rawToken);
+  assert.strictEqual(shortRot.rememberMe, false, 'Rotation preserves rememberMe=false');
+  const shortLifetimeMs = new Date(shortRot.expiresAt).getTime() - Date.now();
+  assert.ok(shortLifetimeMs <= 24 * 60 * 60 * 1000 + 5000, 'Non-remembered rotation keeps 1-day TTL');
+
   console.log('✅ Refresh token rotation & family reuse revocation passed');
 }
 
@@ -136,6 +144,42 @@ if (existingAlice) {
   updateUserPreferences(user.id, { theme: 'light', timezone: 'UTC' });
   const updatedProg = getUserProgress(user.id);
   assert.strictEqual(updatedProg.preferences.theme, 'light', 'Preference updated');
+
+  // Unlike & unsave ordering: like -> unlike removes; save -> unsave -> save keeps
+  recordEvents(user.id, [
+    { postId: 'day_01', type: 'unlike', timestamp: '2026-11-22T10:00:00Z', tz: 'Asia/Kolkata' },
+    { postId: 'day_02', type: 'save', timestamp: '2026-11-22T10:01:00Z', tz: 'Asia/Kolkata' },
+    { postId: 'day_02', type: 'unsave', timestamp: '2026-11-22T10:02:00Z', tz: 'Asia/Kolkata' },
+    { postId: 'day_03', type: 'save', timestamp: '2026-11-22T10:03:00Z', tz: 'Asia/Kolkata' },
+    { postId: 'day_03', type: 'unsave', timestamp: '2026-11-22T10:04:00Z', tz: 'Asia/Kolkata' },
+    { postId: 'day_03', type: 'save', timestamp: '2026-11-22T10:05:00Z', tz: 'Asia/Kolkata' },
+  ]);
+  const afterToggle = getUserProgress(user.id);
+  assert.strictEqual(afterToggle.likes.includes('day_01'), false, 'Unlike removed day_01');
+  assert.strictEqual(afterToggle.saves.includes('day_02'), false, 'Unsave removed day_02');
+  assert.strictEqual(afterToggle.saves.includes('day_03'), true, 'Re-save kept day_03');
+
+  // Re-reading an older post on a later date must NOT erase earlier calendar activity
+  recordEvents(user.id, [
+    { postId: 'day_01', type: 'read', timestamp: '2026-11-28T10:00:00Z', tz: 'Asia/Kolkata' },
+  ]);
+  const afterReread = getUserProgress(user.id);
+  assert.ok(afterReread.activityByDate['2026-11-20'] >= 1, 'Earlier read date preserved on re-read');
+
+  // Midnight Asia/Kolkata streak calculation
+  const istMidnightNow = new Date('2026-11-22T18:35:00Z'); // 2026-11-23 00:05 IST
+  const istStreaks = calculateStreaks(
+    { '2026-11-21': 1, '2026-11-22': 2 },
+    'Asia/Kolkata',
+    istMidnightNow
+  );
+  assert.strictEqual(istStreaks.currentStreak, 2, 'IST midnight yesterday+day-before counts as 2-day streak');
+  const istBroken = calculateStreaks(
+    { '2026-11-20': 1 },
+    'Asia/Kolkata',
+    istMidnightNow
+  );
+  assert.strictEqual(istBroken.currentStreak, 0, 'Missed day resets currentStreak to 0');
 
   console.log('✅ Progress tracking, idempotency, and streak calculation passed');
 }

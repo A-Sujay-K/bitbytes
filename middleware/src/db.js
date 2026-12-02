@@ -45,6 +45,7 @@ db.exec(`
     token_hash TEXT UNIQUE NOT NULL,
     family_id TEXT NOT NULL,
     is_revoked INTEGER NOT NULL DEFAULT 0,
+    remember_me INTEGER NOT NULL DEFAULT 1,
     expires_at TEXT NOT NULL,
     created_at TEXT NOT NULL
   );
@@ -71,3 +72,10 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_sessions_family ON reader_sessions(family_id);
   CREATE INDEX IF NOT EXISTS idx_progress_user ON reader_progress(user_id);
 `);
+
+// Safe migration for existing databases missing remember_me on reader_sessions
+try {
+  db.exec('ALTER TABLE reader_sessions ADD COLUMN remember_me INTEGER NOT NULL DEFAULT 1');
+} catch {
+  // Column already exists
+}

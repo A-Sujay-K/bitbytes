@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { login, signup } from '../services/readerAuth.js';
 import { initialSyncOnLogin } from '../utils/progressSync.js';
 
-export default function ReaderAuthModal({ onAuthSuccess, onGoToOperator }) {
+export default function ReaderAuthModal({ onAuthSuccess, onClose }) {
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -11,6 +11,16 @@ export default function ReaderAuthModal({ onAuthSuccess, onGoToOperator }) {
   const [dpdpConsent, setDpdpConsent] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape' && !loading && onClose) {
+        onClose();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [loading, onClose]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -51,7 +61,7 @@ export default function ReaderAuthModal({ onAuthSuccess, onGoToOperator }) {
 
       if (res && res.user) {
         // Sync local storage with server
-        await initialSyncOnLogin();
+        await initialSyncOnLogin(res.user.id);
         onAuthSuccess(res.user);
       }
     } catch (err) {
@@ -66,8 +76,30 @@ export default function ReaderAuthModal({ onAuthSuccess, onGoToOperator }) {
   }
 
   return (
-    <div className="reader-auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-      <div className="reader-auth-card">
+    <div
+      className="reader-auth-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !loading && onClose) {
+          onClose();
+        }
+      }}
+    >
+      <div className="reader-auth-card" style={{ position: 'relative' }}>
+        {onClose && (
+          <button
+            type="button"
+            className="qr-close-btn"
+            onClick={onClose}
+            disabled={loading}
+            aria-label="Close sign-in dialog"
+            style={{ position: 'absolute', top: '14px', right: '14px' }}
+          >
+            ✕
+          </button>
+        )}
         {/* Brand Header */}
         <div className="auth-brand-header">
           <img
@@ -205,17 +237,6 @@ export default function ReaderAuthModal({ onAuthSuccess, onGoToOperator }) {
             {loading ? 'Please wait...' : mode === 'login' ? 'Log In →' : 'Create Account & Start Reading →'}
           </button>
         </form>
-
-        {/* Operator Link */}
-        <div className="auth-footer-help">
-          <button
-            type="button"
-            className="auth-operator-link"
-            onClick={onGoToOperator}
-          >
-            Are you a pipeline maintainer? Access Operator Console →
-          </button>
-        </div>
       </div>
     </div>
   );

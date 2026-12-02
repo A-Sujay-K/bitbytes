@@ -19,17 +19,24 @@ import * as agentAdapter from '../agentAdapter.js';
 
 const router = Router();
 
+const LOGIN_MAX_PER_USER_IP = 5;
+const LOGIN_MAX_PER_USER = 10;
+const LOGIN_MAX_PER_IP = 25;
+const SIGNUP_MAX_PER_IP = 10;
+
 // -------------------------------------------------------------
 // POST /api/auth/signup
 // -------------------------------------------------------------
 router.post('/signup', verifyCsrf, async (req, res) => {
   const ip = req.ip || req.socket.remoteAddress || 'unknown';
-  const ipLimit = checkRateLimit(`ip:${ip}`);
+  const signupIpKey = `signup:ip:${ip}`;
+  const ipLimit = checkRateLimit(signupIpKey, SIGNUP_MAX_PER_IP);
   if (!ipLimit.allowed) {
     return res.status(429).json({
-      error: { code: 'RATE_LIMITED', message: `Too many attempts from this IP. Try again in ${ipLimit.waitMinutes} minutes.` },
+      error: { code: 'RATE_LIMITED', message: `Too many signup attempts from this IP. Try again in ${ipLimit.waitMinutes} minutes.` },
     });
   }
+  recordFailedAttempt(signupIpKey, SIGNUP_MAX_PER_IP);
 
   const { username, password, consent, rememberMe } = req.body || {};
 
@@ -110,15 +117,17 @@ router.post('/login', verifyCsrf, async (req, res) => {
   }
 
   const normUser = String(username).trim().toLowerCase();
-  const userRateKey = `user:${normUser}`;
-  const ipRateKey = `ip:${ip}`;
+  const userIpRateKey = `login:user_ip:${normUser}:${ip}`;
+  const userRateKey = `login:user:${normUser}`;
+  const ipRateKey = `login:ip:${ip}`;
 
-  // Check rate limits on IP and username
-  const userLimit = checkRateLimit(userRateKey);
-  const ipLimit = checkRateLimit(ipRateKey);
+  // Check rate limits on (username + IP), username (cross-IP), and IP (higher threshold)
+  const userIpLimit = checkRateLimit(userIpRateKey, LOGIN_MAX_PER_USER_IP);
+  const userLimit = checkRateLimit(userRateKey, LOGIN_MAX_PER_USER);
+  const ipLimit = checkRateLimit(ipRateKey, LOGIN_MAX_PER_IP);
 
-  if (!userLimit.allowed || !ipLimit.allowed) {
-    const wait = Math.max(userLimit.waitMinutes || 0, ipLimit.waitMinutes || 0);
+  if (!userIpLimit.allowed || !userLimit.allowed || !ipLimit.allowed) {
+    const wait = Math.max(userIpLimit.waitMinutes || 0, userLimit.waitMinutes || 0, ipLimit.waitMinutes || 0);
     return res.status(429).json({
       error: { code: 'RATE_LIMITED', message: `Too many failed login attempts. Locked for ${wait} minutes.` },
     });
@@ -128,16 +137,17 @@ router.post('/login', verifyCsrf, async (req, res) => {
   const isValid = user ? verifyPassword(password, user.password_hash) : false;
 
   if (!isValid) {
-    recordFailedAttempt(userRateKey);
-    recordFailedAttempt(ipRateKey);
+    recordFailedAttempt(userIpRateKey, LOGIN_MAX_PER_USER_IP);
+    recordFailedAttempt(userRateKey, LOGIN_MAX_PER_USER);
+    recordFailedAttempt(ipRateKey, LOGIN_MAX_PER_IP);
     return res.status(401).json({
       error: { code: 'INVALID_CREDENTIALS', message: 'Invalid username or password.' },
     });
   }
 
-  // Clear failed attempt counters on successful authentication
+  // Clear per-user failed attempt counters on successful authentication
+  clearFailedAttempts(userIpRateKey);
   clearFailedAttempts(userRateKey);
-  clearFailedAttempts(ipRateKey);
 
   const accessToken = createAccessToken(user);
   const { rawToken } = createSession(user.id, Boolean(rememberMe));
@@ -187,13 +197,13 @@ router.post('/refresh', async (req, res) => {
     });
   }
 
-  const { user, newRawToken } = result;
+  const { user, newRawToken, rememberMe } = result;
   const newAccessToken = createAccessToken(user);
 
   setAuthCookies(res, {
     accessToken: newAccessToken,
     refreshToken: newRawToken,
-    rememberMe: true,
+    rememberMe: Boolean(rememberMe),
   });
 
   return res.json({

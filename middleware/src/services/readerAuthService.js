@@ -78,17 +78,18 @@ export function createSession(userId, rememberMe) {
   const tokenHash = hashRefreshToken(rawToken);
   const sessionId = randomBytes(16).toString('hex');
   const familyId = randomBytes(16).toString('hex');
-  const ttl = rememberMe ? REFRESH_TOKEN_TTL_PERSISTENT_MS : REFRESH_TOKEN_TTL_SESSION_MS;
+  const isRemembered = Boolean(rememberMe);
+  const ttl = isRemembered ? REFRESH_TOKEN_TTL_PERSISTENT_MS : REFRESH_TOKEN_TTL_SESSION_MS;
   const expiresAt = new Date(Date.now() + ttl).toISOString();
   const now = new Date().toISOString();
 
   const stmt = db.prepare(`
-    INSERT INTO reader_sessions (id, user_id, token_hash, family_id, is_revoked, expires_at, created_at)
-    VALUES (?, ?, ?, ?, 0, ?, ?)
+    INSERT INTO reader_sessions (id, user_id, token_hash, family_id, is_revoked, remember_me, expires_at, created_at)
+    VALUES (?, ?, ?, ?, 0, ?, ?, ?)
   `);
-  stmt.run(sessionId, userId, tokenHash, familyId, expiresAt, now);
+  stmt.run(sessionId, userId, tokenHash, familyId, isRemembered ? 1 : 0, expiresAt, now);
 
-  return { rawToken, expiresAt, rememberMe };
+  return { rawToken, expiresAt, rememberMe: isRemembered };
 }
 
 export function rotateSession(rawToken) {
@@ -117,18 +118,19 @@ export function rotateSession(rawToken) {
   // Revoke current token
   db.prepare('UPDATE reader_sessions SET is_revoked = 1 WHERE id = ?').run(session.id);
 
-  // Issue new token in the same family
+  // Issue new token in the same family, preserving the original rememberMe choice
+  const isRemembered = session.remember_me !== 0;
   const newRawToken = generateRefreshToken();
   const newTokenHash = hashRefreshToken(newRawToken);
   const newSessionId = randomBytes(16).toString('hex');
-  const ttl = REFRESH_TOKEN_TTL_PERSISTENT_MS;
+  const ttl = isRemembered ? REFRESH_TOKEN_TTL_PERSISTENT_MS : REFRESH_TOKEN_TTL_SESSION_MS;
   const newExpiresAt = new Date(Date.now() + ttl).toISOString();
   const now = new Date().toISOString();
 
   db.prepare(`
-    INSERT INTO reader_sessions (id, user_id, token_hash, family_id, is_revoked, expires_at, created_at)
-    VALUES (?, ?, ?, ?, 0, ?, ?)
-  `).run(newSessionId, session.user_id, newTokenHash, session.family_id, newExpiresAt, now);
+    INSERT INTO reader_sessions (id, user_id, token_hash, family_id, is_revoked, remember_me, expires_at, created_at)
+    VALUES (?, ?, ?, ?, 0, ?, ?, ?)
+  `).run(newSessionId, session.user_id, newTokenHash, session.family_id, isRemembered ? 1 : 0, newExpiresAt, now);
 
   const user = db.prepare('SELECT id, username, created_at, preferences FROM readers WHERE id = ?').get(session.user_id);
   if (!user) return null;
@@ -137,6 +139,7 @@ export function rotateSession(rawToken) {
     user,
     newRawToken,
     expiresAt: newExpiresAt,
+    rememberMe: isRemembered,
   };
 }
 
@@ -149,12 +152,12 @@ export function revokeSession(rawToken) {
 // -------------------------------------------------------------
 // 4. Rate Limiting & Temporary Lockout
 // -------------------------------------------------------------
-export function checkRateLimit(key) {
+export function checkRateLimit(key, maxAttempts = MAX_FAILED_ATTEMPTS, windowMs = LOCKOUT_DURATION_MS) {
   const now = Date.now();
   const row = db.prepare('SELECT * FROM login_attempts WHERE key = ?').get(key);
 
   if (!row) {
-    return { allowed: true, remaining: MAX_FAILED_ATTEMPTS };
+    return { allowed: true, remaining: maxAttempts };
   }
 
   if (row.locked_until) {
@@ -165,26 +168,37 @@ export function checkRateLimit(key) {
     } else {
       // Lockout expired, reset
       db.prepare('DELETE FROM login_attempts WHERE key = ?').run(key);
-      return { allowed: true, remaining: MAX_FAILED_ATTEMPTS };
+      return { allowed: true, remaining: maxAttempts };
     }
   }
 
-  return { allowed: true, remaining: Math.max(0, MAX_FAILED_ATTEMPTS - row.failed_count) };
+  // Reset stale counter if outside the sliding window
+  if (row.last_attempt && now - new Date(row.last_attempt).getTime() > windowMs) {
+    db.prepare('DELETE FROM login_attempts WHERE key = ?').run(key);
+    return { allowed: true, remaining: maxAttempts };
+  }
+
+  return { allowed: true, remaining: Math.max(0, maxAttempts - row.failed_count) };
 }
 
-export function recordFailedAttempt(key) {
+export function recordFailedAttempt(key, maxAttempts = MAX_FAILED_ATTEMPTS, windowMs = LOCKOUT_DURATION_MS) {
   const now = new Date();
   const row = db.prepare('SELECT * FROM login_attempts WHERE key = ?').get(key);
 
-  if (!row) {
-    db.prepare('INSERT INTO login_attempts (key, failed_count, last_attempt) VALUES (?, 1, ?)').run(key, now.toISOString());
+  if (!row || (row.last_attempt && now.getTime() - new Date(row.last_attempt).getTime() > windowMs)) {
+    const lockedUntil = maxAttempts <= 1 ? new Date(now.getTime() + windowMs).toISOString() : null;
+    db.prepare(`
+      INSERT INTO login_attempts (key, failed_count, locked_until, last_attempt)
+      VALUES (?, 1, ?, ?)
+      ON CONFLICT(key) DO UPDATE SET failed_count = 1, locked_until = excluded.locked_until, last_attempt = excluded.last_attempt
+    `).run(key, lockedUntil, now.toISOString());
     return;
   }
 
   const newCount = row.failed_count + 1;
   let lockedUntil = null;
-  if (newCount >= MAX_FAILED_ATTEMPTS) {
-    lockedUntil = new Date(Date.now() + LOCKOUT_DURATION_MS).toISOString();
+  if (newCount >= maxAttempts) {
+    lockedUntil = new Date(now.getTime() + windowMs).toISOString();
   }
 
   db.prepare('UPDATE login_attempts SET failed_count = ?, locked_until = ?, last_attempt = ? WHERE key = ?').run(

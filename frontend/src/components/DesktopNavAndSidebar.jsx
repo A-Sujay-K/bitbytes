@@ -7,6 +7,8 @@ export function DesktopLeftRail({
   savedCount = 0,
   currentTheme = 'light',
   onToggleTheme,
+  currentUser = null,
+  onOpenAuth,
   onGoToOperator,
 }) {
   const navItems = [
@@ -78,6 +80,17 @@ export function DesktopLeftRail({
           Follow on Telegram <i className="fa-brands fa-telegram" aria-hidden="true"></i>
         </a>
 
+        {/* Sign in to sync (when reading as guest) */}
+        {!currentUser && onOpenAuth && (
+          <button
+            type="button"
+            className="btn-rail-telegram"
+            onClick={onOpenAuth}
+          >
+            Sign in to sync
+          </button>
+        )}
+
         {/* Theme Toggle Button */}
         <button
           type="button"
@@ -102,7 +115,7 @@ export function DesktopLeftRail({
 }
 
 export function DesktopRightSidebar({
-  streakData = { count: 1 },
+  streakData = { count: 0 },
   totalBites = 100,
   readCount = 0,
   onSurpriseMe,
@@ -118,7 +131,7 @@ export function DesktopRightSidebar({
           <span className="streak-tag">ACTIVE</span>
         </div>
         <div className="streak-big-stat">
-          <span className="streak-count-val">{streakData.count || 1}</span>
+          <span className="streak-count-val">{streakData.count ?? 0}</span>
           <span className="streak-days-label">days in a row</span>
         </div>
         <p className="sidebar-note-text">

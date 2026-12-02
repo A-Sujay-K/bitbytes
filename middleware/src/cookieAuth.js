@@ -65,20 +65,23 @@ export function setAuthCookies(res, { accessToken, refreshToken, rememberMe, dom
 export function clearAuthCookies(res, domain) {
   const isProd = process.env.NODE_ENV === 'production';
   const cookieDomain = process.env.COOKIE_DOMAIN || domain || undefined;
+  const configuredSameSite = process.env.COOKIE_SAMESITE || 'Lax';
+  const isCrossSite = configuredSameSite.toLowerCase() === 'none';
+  const isSecure = isProd || isCrossSite || process.env.COOKIE_SECURE === 'true';
 
   const clearAccess = serializeCookie('bitbytes_access', '', {
     maxAge: 0,
     httpOnly: true,
-    secure: isProd,
-    sameSite: 'Lax',
+    secure: isSecure,
+    sameSite: configuredSameSite,
     domain: cookieDomain,
     path: '/',
   });
   const clearRefresh = serializeCookie('bitbytes_refresh', '', {
     maxAge: 0,
     httpOnly: true,
-    secure: isProd,
-    sameSite: 'Lax',
+    secure: isSecure,
+    sameSite: configuredSameSite,
     domain: cookieDomain,
     path: '/',
   });

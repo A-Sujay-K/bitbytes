@@ -8,12 +8,13 @@ import {
 
 export default function ProfileView({
   totalBites = 100,
-  streakData = { count: 1 },
+  streakData = { count: 0 },
   readCount = 0,
   savedCount = 0,
   likedCount = 0,
   currentTheme = 'light',
   currentUser = null,
+  onOpenAuth,
   allPosts = [],
   onToggleTheme,
   onSurpriseMe,
@@ -26,6 +27,7 @@ export default function ProfileView({
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [confirmInput, setConfirmInput] = useState('');
   const [deleteError, setDeleteError] = useState('');
+  const [deleting, setDeleting] = useState(false);
   const [exporting, setExporting] = useState(false);
 
   async function handleExport() {
@@ -39,13 +41,24 @@ export default function ProfileView({
     }
   }
 
-  function handleConfirmDelete() {
+  async function handleConfirmDelete() {
     if (!currentUser || confirmInput.trim() !== currentUser.username) {
       setDeleteError(`Please type "${currentUser?.username}" exactly to confirm.`);
       return;
     }
     setDeleteError('');
-    onDeleteAccount && onDeleteAccount();
+    setDeleting(true);
+    try {
+      if (onDeleteAccount) {
+        await onDeleteAccount();
+      }
+      setShowDeleteModal(false);
+      alert('Your account and associated data have been permanently deleted.');
+    } catch (err) {
+      setDeleteError(err?.message || 'Failed to delete account. Please try again.');
+    } finally {
+      setDeleting(false);
+    }
   }
 
   return (
@@ -70,7 +83,7 @@ export default function ProfileView({
         <div className="visitor-metrics-grid">
           <div className="metric-box">
             <span className="metric-icon">🔥</span>
-            <span className="metric-val">{streakData.count || 1} Days</span>
+            <span className="metric-val">{streakData.count ?? 0} Days</span>
             <span className="metric-label">Daily Streak</span>
           </div>
 
@@ -124,11 +137,11 @@ export default function ProfileView({
       {/* PHASE 4: Interactive Activity Calendar */}
       <div className="profile-calendar-section">
         <h3 className="section-title">Reading Activity & Streaks</h3>
-        <CalendarView allPosts={allPosts} onSelectPost={onSelectPost} />
+        <CalendarView allPosts={allPosts} onSelectPost={onSelectPost} currentUser={currentUser} streakData={streakData} />
       </div>
 
       {/* Account Management & Security Card */}
-      {currentUser && (
+      {currentUser ? (
         <div className="profile-account-card">
           <h3 className="settings-title">Account & Privacy (DPDP Act)</h3>
           <p className="account-card-sub">
@@ -153,16 +166,34 @@ export default function ProfileView({
               Sign Out
             </button>
 
-            <button
-              type="button"
-              className="btn-delete-account-trigger"
-              onClick={() => { setShowDeleteModal(true); setConfirmInput(''); setDeleteError(''); }}
-            >
-              Delete Account
-            </button>
+              <button
+                type="button"
+                className="btn-delete-account-trigger"
+                onClick={() => { setShowDeleteModal(true); setConfirmInput(''); setDeleteError(''); }}
+              >
+                Delete Account
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        ) : (
+          onOpenAuth && (
+            <div className="profile-account-card">
+              <h3 className="settings-title">Sync Across Devices</h3>
+              <p className="account-card-sub">
+                You are currently reading as a guest with progress saved on this device. Sign in or create an account to back up and sync your reading streak, likes, and bookmarks.
+              </p>
+              <div className="account-actions-row">
+                <button
+                  type="button"
+                  className="btn-export-data"
+                  onClick={onOpenAuth}
+                >
+                  Sign in to sync
+                </button>
+              </div>
+            </div>
+          )
+        )}
 
       {/* Preferences & Theme */}
       <div className="profile-settings-card">
@@ -250,6 +281,7 @@ export default function ProfileView({
                 type="button"
                 className="btn-cancel-delete"
                 onClick={() => setShowDeleteModal(false)}
+                disabled={deleting}
               >
                 Cancel
               </button>
@@ -257,8 +289,9 @@ export default function ProfileView({
                 type="button"
                 className="btn-confirm-delete"
                 onClick={handleConfirmDelete}
+                disabled={deleting}
               >
-                Permanently Delete Everything
+                {deleting ? 'Deleting...' : 'Permanently Delete Everything'}
               </button>
             </div>
           </div>

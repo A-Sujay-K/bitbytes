@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node --experimental-sqlite --watch src/server.js",
     "start": "node --experimental-sqlite src/server.js",
-    "test": "node --experimental-sqlite test/test_auth.js && node --experimental-sqlite test/test_reader_auth.js"
+    "test": "node --experimental-sqlite test/test_auth.js && node --experimental-sqlite test/test_reader_auth.js && node --experimental-sqlite test/test_rate_limits_and_http.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

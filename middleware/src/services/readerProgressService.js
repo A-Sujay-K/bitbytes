@@ -9,7 +9,11 @@ export function recordEvents(userId, events) {
   const insertStmt = db.prepare(`
     INSERT INTO reader_progress (id, user_id, post_id, type, timestamp, tz, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(user_id, post_id, type) DO UPDATE SET timestamp = excluded.timestamp
+    ON CONFLICT(user_id, post_id, type) DO NOTHING
+  `);
+
+  const deleteStmt = db.prepare(`
+    DELETE FROM reader_progress WHERE user_id = ? AND post_id = ? AND type = ?
   `);
 
   let inserted = 0;
@@ -19,9 +23,20 @@ export function recordEvents(userId, events) {
   const batch = events.slice(0, 100);
 
   for (const ev of batch) {
-    if (!ev || !ev.postId || !['read', 'like', 'save'].includes(ev.type)) {
+    if (!ev || !ev.postId || !['read', 'like', 'save', 'unlike', 'unsave'].includes(ev.type)) {
       continue;
     }
+    if (ev.type === 'unlike') {
+      deleteStmt.run(userId, ev.postId, 'like');
+      inserted++;
+      continue;
+    }
+    if (ev.type === 'unsave') {
+      deleteStmt.run(userId, ev.postId, 'save');
+      inserted++;
+      continue;
+    }
+
     const id = ev.id || randomBytes(16).toString('hex');
     const timestamp = ev.timestamp || now;
     const tz = ev.tz || 'Asia/Kolkata';
@@ -103,41 +118,32 @@ export function updateUserPreferences(userId, newPrefs) {
   return merged;
 }
 
-export function calculateStreaks(activityByDate, tz = 'Asia/Kolkata') {
+function prevCalendarDay(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d - 1, 12, 0, 0));
+  return dt.toISOString().slice(0, 10);
+}
+
+export function calculateStreaks(activityByDate, tz = 'Asia/Kolkata', nowDate = new Date()) {
   const dates = Object.keys(activityByDate).filter(d => activityByDate[d] > 0).sort();
   if (dates.length === 0) return { currentStreak: 0, longestStreak: 0 };
 
   const activeSet = new Set(dates);
-  const now = new Date();
-  const todayStr = now.toLocaleDateString('en-CA', { timeZone: tz });
-
-  // Calculate yesterday in user tz
-  const yest = new Date(now.getTime() - 86400000);
-  const yestStr = yest.toLocaleDateString('en-CA', { timeZone: tz });
+  let todayStr;
+  try {
+    todayStr = nowDate.toLocaleDateString('en-CA', { timeZone: tz });
+  } catch {
+    todayStr = nowDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  }
+  const yestStr = prevCalendarDay(todayStr);
 
   // Current streak calculation
   let currentStreak = 0;
-  let checkDate = new Date();
-  if (!activeSet.has(todayStr)) {
-    // If haven't read today, check if yesterday was active
-    if (activeSet.has(yestStr)) {
-      checkDate = yest;
-    } else {
-      checkDate = null;
-    }
-  }
+  let cursor = activeSet.has(todayStr) ? todayStr : (activeSet.has(yestStr) ? yestStr : null);
 
-  if (checkDate) {
-    let curr = new Date(checkDate);
-    while (true) {
-      const s = curr.toLocaleDateString('en-CA', { timeZone: tz });
-      if (activeSet.has(s)) {
-        currentStreak++;
-        curr = new Date(curr.getTime() - 86400000);
-      } else {
-        break;
-      }
-    }
+  while (cursor && activeSet.has(cursor)) {
+    currentStreak++;
+    cursor = prevCalendarDay(cursor);
   }
 
   // Longest streak calculation
